@@ -189,6 +189,8 @@ async function token() {
   return tokenInFlight;
 }
 export async function getMicrosoftAccessToken() { return token(); }
+/** Identidade estável para particionar dados pessoais; nomes de membros não autorizam acesso. */
+export function getMicrosoftAccountId() { return msal?.getActiveAccount()?.homeAccountId; }
 export async function signIn(): Promise<AccountInfo> {
   await prepareAuth();
   const account = msal!.getActiveAccount() || msal!.getAllAccounts()[0];

@@ -1,5 +1,15 @@
 # Casa em Ordem
 
+## Gestão pessoal integrada
+
+Atualização de 06/12/2026: [integração Télion, Agenda e Gepeto](docs/integracao-telion-agenda.md). Meu Dia agora abre o app; Agenda reúne tarefas por espaço/data e o módulo Treinos oferece os modelos revisáveis do Télion, tênis e mobilidade. A ponte opcional com Gepeto funciona por ferramentas de site em navegador compatível, com propostas aprovadas no app e alternativa de copiar/importar. Nenhuma API de IA paga foi habilitada.
+
+Além de Finanças, a navegação agora oferece **Meu Dia**, **Cuidados** e **Treinos**. Consulte [a entrega e o roteiro de validação](docs/gestao-pessoal-entrega.md).
+
+Os novos módulos usam as mesmas tecnologias do projeto, sem novos serviços pagos ou dependências: IndexedDB e um arquivo `CasaEmOrdem-Pessoal-v1.json` no OneDrive da conta Microsoft autenticada. A base financeira familiar continua separada. O arquivo pessoal é criado no primeiro cadastro, com as permissões Microsoft já utilizadas pelo aplicativo; não o compartilhe se quiser manter seus dados pessoais privados.
+
+Cuidados inclui recorrência, registro por dia, anexos e histórico. Treinos inclui fichas, execução por série, descanso, progressão e cardio. O código do aplicativo de academia que será fornecido futuramente ainda não foi integrado.
+
 PWA gratuita para planejamento e acompanhamento financeiro familiar. O código pode ficar público; os dados financeiros permanecem no navegador e, quando configurado, no OneDrive.
 
 ## Executar localmente

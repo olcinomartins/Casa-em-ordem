@@ -1,4 +1,6 @@
 import { PaymentAccessFields, PaymentAccessPanel } from "./PaymentAccessPanel";
+import { PersonalArea, type PersonalPage } from "./personal/PersonalArea";
+import "./personal/personal.css";
 import { MonthNavigator } from "./MonthNavigator";
 import { accessFromForm, loadPaymentAccess, savePaymentAccess, parsePaidAmount } from "./paymentAccess";
 import {
@@ -100,6 +102,7 @@ import {
   signIn,
   signOut,
   resumeSignIn,
+  getMicrosoftAccountId,
   waitForCloudIdle,
 } from "./onedrive";
 import { createSeed } from "./seed";
@@ -383,6 +386,8 @@ export default function App() {
     () => localStorage.getItem("casa-em-ordem-hide-values") === "true",
   );
   const [page, setPage] = useState<Page>("visao");
+  const [module, setModule] = useState<"finance" | PersonalPage>("day");
+  const [personalOwner, setPersonalOwner] = useState("");
   const [createIntent, setCreateIntent] = useState<CreateIntent>();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [organizingPage, setOrganizingPage] = useState(false);
@@ -601,6 +606,7 @@ export default function App() {
       email === "mariana_camillie@hotmail.com" ? "Mari" : "Olcino",
     );
     setData(remote);
+    setPersonalOwner(getMicrosoftAccountId() || "");
     clearLocalPending();
     setCloud("connected");
     setAuthenticated(true);
@@ -840,21 +846,11 @@ export default function App() {
       <aside>
         <div className="brand">
           <div>
-            Casa em Ordem<small>Finanças da família</small>
+            Casa em Ordem<small>Sua vida em ordem</small>
           </div>
         </div>
-        <nav>
-          {nav.map(([id, label, Icon]) => (
-           <button
-              key={id}
-              className={page === id ? "active" : ""}
-              aria-current={page === id ? "page" : undefined}
-              onClick={() => setPage(id)}
-            >
-              <Icon size={19} />
-              {label}
-            </button>
-          ))}
+        <nav className="module-nav" aria-label="Módulos">
+          {([["day", "Meu Dia"], ["agenda", "Agenda"], ["finance", "Finanças"], ["care", "Rotinas pessoais"], ["training", "Treinos"]] as const).map(([id, label]) => <button key={id} className={module === id ? "active" : ""} aria-current={module === id ? "page" : undefined} onClick={() => { setModule(id); setOrganizingPage(false); }}>{label}</button>)}
         </nav>
         <div className="aside-foot">
           <button
@@ -875,11 +871,10 @@ export default function App() {
         <header>
           <div>
             <p>
-              {data.household.name} · dinheiro compartilhado, decisões em
-              conjunto
+              {module === "finance" ? `${data.household.name} · dinheiro compartilhado, decisões em conjunto` : "Casa em Ordem · Rotinas e atividades pessoais"}
             </p>
           </div>
-          <div className="period">
+          {module === "finance" && <div className="period">
             <MonthNavigator month={month} onChange={setMonth} />
             <button
               className="page-order-button"
@@ -911,8 +906,11 @@ export default function App() {
                 goToQuickAction(targetPage, sectionId);
               }}
             />
-          </div>
+          </div>}
         </header>
+        {module === "finance" && <nav className="finance-pages" aria-label="Páginas financeiras">{nav.map(([id, label, Icon]) => <button key={id} className={page === id ? "active" : ""} aria-current={page === id ? "page" : undefined} onClick={() => setPage(id)}><Icon size={18} /><span>{label}</span></button>)}</nav>}
+        <div hidden={module === "finance"}>{personalOwner ? <PersonalArea owner={personalOwner} page={module === "finance" ? "day" : module} navigate={setModule} /> : <p role="alert">Entre novamente na sua conta Microsoft para abrir o espaço pessoal.</p>}</div>
+        {module === "finance" && <>
         {message && (
           <div className="toast" role="status" aria-live="polite">
             <span>{message}</span>
@@ -1150,8 +1148,9 @@ export default function App() {
         )}
         </div>
         </PageOrderContext.Provider>
+        </>}
       </main>
-      <QuickActions
+      {module === "finance" && <QuickActions
         data={data}
         mutate={mutate}
         currentMember={currentMember}
@@ -1164,7 +1163,7 @@ export default function App() {
             message: "Despesa adicionada à prévia do mês.",
           })
         }
-      />
+      />}
     </div>
   );
 }
