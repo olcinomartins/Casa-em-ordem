@@ -3,6 +3,19 @@ import { PersonalCloud } from "./cloud";
 import { emptyPersonal } from "./domain";
 const metadata = { id: "item", eTag: "v1", "@microsoft.graph.downloadUrl": "https://download.example/file" };
 describe("arquivo pessoal OneDrive", () => {
+  it("preserva o receptor global de fetch na leitura e gravação, como exige o Safari", async () => {
+    const nativeFetch = vi.fn(function (this: unknown, _input: RequestInfo | URL, init?: RequestInit) {
+      if (this !== globalThis) throw new TypeError("Can only call Window.fetch on instances of Window");
+      return Promise.resolve(init?.method === "PUT" ? Response.json({ eTag: "saved" }) : new Response(null, { status: 404 }));
+    });
+    vi.stubGlobal("fetch", nativeFetch);
+    try {
+      const cloud = new PersonalCloud("owner", async () => "token");
+      expect(await cloud.load()).toBeNull();
+      expect(await cloud.save(emptyPersonal("owner"), null)).toBe("saved");
+      expect(nativeFetch).toHaveBeenCalledTimes(2);
+    } finally { vi.unstubAllGlobals(); }
+  });
   it("baixa conteúdo sem expor token na URL temporária e verifica a versão", async () => {
     const fetcher = vi.fn().mockResolvedValueOnce(Response.json(metadata)).mockResolvedValueOnce(Response.json(emptyPersonal("owner"))).mockResolvedValueOnce(Response.json(metadata));
     const cloud = new PersonalCloud("owner", async () => "token", fetcher);

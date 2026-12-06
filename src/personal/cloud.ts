@@ -6,7 +6,8 @@ export class PersonalConflict extends Error {
   constructor() { super("Os dados pessoais mudaram em outro aparelho. Sua cópia está preservada neste aparelho. Exporte-a antes de carregar a versão do OneDrive."); }
 }
 export class PersonalCloud {
-  constructor(private owner: string, private token: () => Promise<string>, private request: typeof fetch = fetch) {}
+  // Preserve o receptor nativo: Safari rejeita window.fetch chamado como método desta classe.
+  constructor(private owner: string, private token: () => Promise<string>, private request: typeof fetch = (input, init) => globalThis.fetch(input, init)) {}
   private async metadata(token: string) {
     const response = await this.request(`${graph}${path}?$select=id,eTag,@microsoft.graph.downloadUrl`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: AbortSignal.timeout(20000) });
     if (response.status === 404) return null;
