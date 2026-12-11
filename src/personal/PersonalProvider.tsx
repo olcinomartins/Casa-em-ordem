@@ -41,10 +41,16 @@ export function PersonalProvider({ owner, children }: { owner: string; children:
   void tick;
   const state = ready ? repo.state : undefined;
   return <div className="personal-area">
-    <section className="personal-storage panel" aria-label="Armazenamento pessoal">
-      <div><strong>Seu espaço pessoal</strong><small>Conta Microsoft atual · arquivo separado das finanças · America/Fortaleza</small><small>{saving ? "Salvando…" : state?.pending ? "Salvo neste aparelho · envio pendente" : state ? repo.error ? "Cópia local · conexão pendente" : state.etag === null ? "Espaço pronto · arquivo criado no primeiro cadastro" : "OneDrive pessoal atualizado" : "Carregando dados pessoais…"}</small></div>
+    <section className="telion-sync-bar" aria-label="Sincronização pessoal">
+      <div><small>{saving ? "Salvando…" : state?.pending ? "Salvo neste aparelho · envio pendente" : state ? repo.error ? "Cópia local · conexão pendente" : state.etag === null ? "Seu espaço está pronto" : "OneDrive pessoal atualizado" : (message || repo.error) ? "Não foi possível carregar seus dados" : "Carregando dados pessoais…"}</small></div>
+      <button disabled={saving} onClick={() => void act(() => ready ? repo.sync() : repo.open()).catch(() => {})}>{!state && (message || repo.error) ? "Tentar novamente" : "Sincronizar"}</button>
+    </section>
+    {(message || repo.error) && <p className="personal-error" role="alert">{message || repo.error}</p>}
+    <details className="telion-data-settings">
+      <summary>Dados e sincronização</summary>
+      <div className="personal-storage panel">
+      <div><strong>Seu espaço pessoal</strong><small>Conta Microsoft atual · arquivo separado das finanças · America/Fortaleza</small></div>
       <div className="actions">
-        <button disabled={saving} onClick={() => void act(() => ready ? repo.sync() : repo.open()).catch(() => {})}>Sincronizar</button>
         <button disabled={!state || saving} onClick={exportData}>Exportar backup pessoal</button>
         <label className="personal-file-button">Restaurar backup<input type="file" accept="application/json,.json" disabled={!state || saving} onChange={async event => {
           const file = event.target.files?.[0]; event.target.value = ""; if (!file) return;
@@ -63,9 +69,9 @@ export function PersonalProvider({ owner, children }: { owner: string; children:
           const exported = state.data; exportData(); void act(() => repo.useRemote(exported)).catch(() => {});
         }}>Recuperar versão do OneDrive</button>}
       </div>
-      {(message || repo.error) && <p className="personal-error" role="alert">{message || repo.error}</p>}
       <small>Os novos dados usam o espaço disponível no seu OneDrive. Não compartilhe o arquivo CasaEmOrdem-Pessoal-v1.json se quiser manter sua privacidade.</small>
-    </section>
+      </div>
+    </details>
     {state && <Context.Provider value={{ data: state.data, update, saving }}>{children}</Context.Provider>}
   </div>;
 }

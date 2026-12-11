@@ -42,6 +42,10 @@ import {
   ChevronLeft,
   ArrowDownUp,
   ExternalLink,
+  Home,
+  CalendarDays,
+  Heart,
+  Dumbbell,
 } from "lucide-react";
 import {
   Account,
@@ -174,11 +178,11 @@ type QuickExpenseNotice = {
   message: string;
 };
 const nav: [Page, string, typeof BarChart3][] = [
-  ["visao", "Painel e Análises", BarChart3],
-  ["rotinas", "Responsabilidades, Tarefas e Pagamentos", CheckSquare],
-  ["supermercado", "Supermercado", ShoppingCart],
-  ["importar", "Importar extratos e faturas", Upload],
-  ["planejamento", "Categorias, Contas, Orçamentos e Metas", WalletCards],
+  ["visao", "Visão geral", BarChart3],
+  ["rotinas", "Casa e pagamentos", CheckSquare],
+  ["supermercado", "Compras", ShoppingCart],
+  ["importar", "Movimentações", Upload],
+  ["planejamento", "Planejamento", WalletCards],
 ];
 const pageBlocks: Record<Page, ReadonlyArray<[string, string]>> = {
   visao: [
@@ -814,9 +818,9 @@ export default function App() {
     return (
       <div className="login-page">
         <section className="login-card">
-          <p className="eyebrow">FINANÇAS DA FAMÍLIA</p>
+          <p className="eyebrow">SEU DIA · SUA CASA · SEUS PLANOS</p>
           <h1>Casa em Ordem</h1>
-          <p>Um espaço privado para Olcino e Mariana planejarem juntos.</p>
+          <p>Finanças, rotinas e movimento. Um espaço para cuidar do que importa.</p>
           <button
             className="primary login-button"
             disabled={authBusy}
@@ -842,15 +846,15 @@ export default function App() {
     pageOrders[page].map((id, index) => [id, index]),
   );
   return (
-    <div className={`app ${hideValues ? "values-hidden" : ""}`}>
+    <div className={`app telion-app ${hideValues ? "values-hidden" : ""}`}>
       <aside>
         <div className="brand">
           <div>
-            Casa em Ordem<small>Sua vida em ordem</small>
+            Casa em Ordem<small>Seu dia, com propósito</small>
           </div>
         </div>
         <nav className="module-nav" aria-label="Módulos">
-          {([["day", "Meu Dia"], ["agenda", "Agenda"], ["finance", "Finanças"], ["care", "Rotinas pessoais"], ["training", "Treinos"]] as const).map(([id, label]) => <button key={id} className={module === id ? "active" : ""} aria-current={module === id ? "page" : undefined} onClick={() => { setModule(id); setOrganizingPage(false); }}>{label}</button>)}
+          {([["day", "Meu Dia", Home], ["agenda", "Agenda", CalendarDays], ["finance", "Finanças", CircleDollarSign], ["care", "Rotinas", Heart], ["training", "Treinos", Dumbbell]] as const).map(([id, label, Icon]) => <button key={id} className={module === id ? "active" : ""} aria-current={module === id ? "page" : undefined} onClick={() => { setModule(id); setOrganizingPage(false); }}><Icon size={20}/><span>{label}</span></button>)}
         </nav>
         <div className="aside-foot">
           <button
@@ -870,6 +874,8 @@ export default function App() {
       <main>
         <header>
           <div>
+            <span className="telion-eyebrow">Casa em Ordem</span>
+            <h1>{module === "finance" ? "Finanças" : module === "agenda" ? "Sua agenda" : module === "training" ? "Movimento & evolução" : module === "care" ? "Rotinas & cuidado" : "Seu dia, em ordem"}</h1>
             <p>
               {module === "finance" ? `${data.household.name} · dinheiro compartilhado, decisões em conjunto` : "Casa em Ordem · Rotinas e atividades pessoais"}
             </p>

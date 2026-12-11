@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { WeekStrip } from '../WeekStrip';
 import { usePersonal } from './PersonalProvider';
 import { routineAreas, routineCategories } from './routineAreas';
 import { addDays, careOccurrences, civilDate, planForDate, reviseCare } from './logic';
@@ -52,6 +53,7 @@ export function CarePage({ date: suppliedDate, onDateChange }: { date?: string; 
   const { data, update, saving }: { data: PersonalData; update: Save; saving: boolean } = usePersonal();
   const [ownDate, setOwnDate] = useState(civilDate());
   const date = suppliedDate ?? ownDate;
+  const [tab, setTab] = useState<'day' | 'library' | 'history'>('day');
   const [range, setRange] = useState<'day' | 'week' | 'month'>('day');
   const [editing, setEditing] = useState<string | null | undefined>(undefined);
   const [plan, setPlan] = useState<CarePlan>(blankPlan);
@@ -70,7 +72,8 @@ export function CarePage({ date: suppliedDate, onDateChange }: { date?: string; 
   }
   function open(routine?: CareRoutine, suggestion?: { name: string; category: string }) {
     const value = routine ? planForDate(routine, tomorrow) ?? routine.revisions[routine.revisions.length - 1] : { ...blankPlan(), category: data.categories[0] ?? '' };
-    setPlan({ ...value, ...suggestion }); setTimesText(value.times.join(', ')); setEditing(routine?.id ?? null); setError('');
+    setPlan({ ...value, ...suggestion }); setTimesText(value.times.join(', ')); setEditing(routine?.id ?? null); setTab('library'); setError('');
+    requestAnimationFrame(() => { document.getElementById('personal-routine-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.querySelector<HTMLInputElement>('#personal-routine-editor input')?.focus({ preventScroll: true }); });
   }
   async function savePlan(event: FormEvent) {
     event.preventDefault();
@@ -107,14 +110,18 @@ export function CarePage({ date: suppliedDate, onDateChange }: { date?: string; 
   const skipped = occurrences.filter(item => data.entries.some(entry => entry.id === item.key && entry.status === 'skipped')).length;
   const attachment = (value: Attachment | undefined) => value && <a href={value.data} download={value.name}>Baixar {value.name}</a>;
   return <div className="personal-page personal-care">
-    <section className="panel"><div className="personal-heading"><h2>Rotinas pessoais</h2><button onClick={() => open()}>Nova rotina</button></div><p className="muted">Voz, cuidados, fé, amizades e desenvolvimento. Seus horários e sua frequência, no fuso de Fortaleza.</p>
-      <details className="personal-routine-ideas"><summary>Organizar minhas cinco frentes</summary><p className="muted">Escolha uma sugestão para abrir o cadastro. Nada é agendado até você definir e salvar a rotina.</p><div className="personal-grid">{routineAreas.map(area => <article className="personal-exercise" key={area.id}><h3>{area.title}</h3><p>{area.description}</p><div className="actions">{area.activities.map(activity => <button type="button" key={activity.name} onClick={() => { open(undefined, activity); requestAnimationFrame(() => document.getElementById('personal-routine-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}>{activity.name}</button>)}</div></article>)}</div></details>
-      <label>Consultar dia<input type="date" value={date} onChange={e => changeDate(e.target.value)} /></label>
-      {error && <p role="alert">{error}</p>}{message && <p role="status">{message}</p>}
-      <p>{done} de {occurrences.length} atividades programadas realizadas · {occurrences.length ? Math.round(done / occurrences.length * 100) : 0}% · {occurrences.length - done - skipped} pendentes · {skipped} não realizadas</p>
+    <header className="personal-heading telion-page-intro"><div><span className="telion-eyebrow">Cuidado · presença</span><h2>Pequenos cuidados, todos os dias.</h2><p className="muted">Sua rotina organizada por período, com espaço para cada frente da vida.</p></div><button type="button" onClick={() => open()}>Nova rotina</button></header>
+    <WeekStrip date={date} onChange={changeDate} today={today} title="Sua semana de cuidados" counts={day => careOccurrences(data.routines, day).length} />
+    <nav className="personal-tabs telion-tabs actions" aria-label="Áreas dos cuidados">{([['day', 'Checklist do dia'], ['library', 'Biblioteca de rotinas'], ['history', 'Histórico e correções']] as const).map(([value, label]) => <button type="button" key={value} aria-pressed={tab === value} onClick={() => setTab(value)}>{label}</button>)}</nav>
+    {error && <p role="alert" className="personal-error">{error}</p>}{message && <p role="status">{message}</p>}
+    {tab === 'day' && <section className="panel"><div className="telion-section-heading"><h3>{date === today ? "O cuidado de hoje começa aqui." : `Cuidados de ${date.split("-").reverse().join("/")}`}</h3><p>{done} de {occurrences.length} realizados · {occurrences.length - done - skipped} pendentes · {skipped} não realizados</p></div>
       {Object.entries(periods).map(([period, label]) => <section key={period} className="personal-period"><h3>{label}</h3>{occurrences.filter(item => item.plan.period === period).map(item => <EntryEditor key={item.key} occurrence={item} entry={data.entries.find(entry => entry.id === item.key)} save={update} saving={saving} />)}{!occurrences.some(item => item.plan.period === period) && <p className="muted">Nenhum cuidado programado.</p>}</section>)}
       <h3>Sob demanda</h3><p className="muted">Registros avulsos ficam fora do total programado.</p>
       {data.routines.filter(routine => { const p = planForDate(routine, date); return p?.frequency === 'demand' && p.status === 'active' && p.start <= date && (!p.end || date <= p.end) && (!routine.archivedFrom || date < routine.archivedFrom); }).map(routine => { const p = planForDate(routine, date)!; return <button disabled={saving} key={routine.id} onClick={() => { void mutate(draft => { draft.entries.push({ id: `demand:${crypto.randomUUID()}`, routineId: routine.id, name: p.name, date, time: '', performedAt: new Date(proposedTime(date) + ':00-03:00').toISOString(), status: 'done', notes: '' }); }, 'Registro sob demanda criado. Você pode corrigir horário e notas no histórico.'); }}>Registrar {p.name}</button>; })}
+    </section>}
+    {tab === 'library' && <>
+    <section className="panel"><div className="telion-section-heading"><h3>Suas cinco frentes</h3><p className="muted">Escolha uma ideia e adapte os horários à sua vida.</p></div>
+      <details open className="personal-routine-ideas"><summary>Organizar minhas cinco frentes</summary><p className="muted">Escolha uma sugestão para abrir o cadastro. Nada é agendado até você definir e salvar a rotina.</p><div className="personal-grid">{routineAreas.map(area => <article className="personal-exercise" key={area.id}><h3>{area.title}</h3><p>{area.description}</p><div className="actions">{area.activities.map(activity => <button type="button" key={activity.name} onClick={() => { open(undefined, activity); requestAnimationFrame(() => document.getElementById('personal-routine-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}>{activity.name}</button>)}</div></article>)}</div></details>
     </section>
     {editing !== undefined && <section className="panel" id="personal-routine-editor"><h2>{editing ? 'Editar rotina' : 'Nova rotina'}</h2>{editing && <p>As mudanças da rotina entram em vigor amanhã, {tomorrow}. Registros anteriores permanecem preservados.</p>}
       <form onSubmit={savePlan} className="personal-form"><div className="grid">
@@ -141,10 +148,11 @@ export function CarePage({ date: suppliedDate, onDateChange }: { date?: string; 
         {!routine.archivedFrom && <><p className="muted">Editar, pausar, retomar, concluir e arquivar alteram a programação a partir de {tomorrow}.</p><div className="actions"><button onClick={() => open(routine)}>Editar</button>{(['active', 'paused', 'completed'] as const).filter(status => status !== p.status).map(status => <button disabled={saving} key={status} onClick={() => { void mutate(draft => { const index = draft.routines.findIndex(item => item.id === routine.id); draft.routines[index] = reviseCare(draft.routines[index], { ...p, status }, tomorrow); }, `Status atualizado a partir de ${tomorrow}.`); }}>{status === 'active' ? 'Retomar' : status === 'paused' ? 'Pausar' : 'Concluir'}</button>)}<button onClick={() => setArchive(routine.id)}>Arquivar</button></div>{archive === routine.id && <div role="group" aria-label="Confirmar arquivamento"><p>Arquivar {p.name} a partir de amanhã? O histórico será preservado.</p><button disabled={saving} onClick={() => { void mutate(draft => { const found = draft.routines.find(item => item.id === routine.id); if (found) found.archivedFrom = tomorrow; }, 'Rotina arquivada a partir de amanhã.').then(ok => { if (ok) setArchive(undefined); }); }}>Confirmar arquivamento</button><button onClick={() => setArchive(undefined)}>Cancelar</button></div>}</>}
       </details>; })}
     </section>
-    <section className="panel"><h2>Histórico e correções</h2><label>Período consultado<select value={range} onChange={e => setRange(e.target.value as typeof range)}><option value="day">Dia</option><option value="week">Semana (segunda a domingo)</option><option value="month">Mês</option></select></label><p className="muted">{start} a {end}. Corrigir um registro não altera a rotina.</p>
+    </>}
+    {tab === 'history' && <section className="panel"><h2>Histórico e correções</h2><label>Período consultado<select value={range} onChange={e => setRange(e.target.value as typeof range)}><option value="day">Dia</option><option value="week">Semana (segunda a domingo)</option><option value="month">Mês</option></select></label><p className="muted">{start} a {end}. Corrigir um registro não altera a rotina.</p>
       {historyDates.map(day => { const scheduled = careOccurrences(data.routines, day); const entries = data.entries.filter(entry => entry.date === day); const extra = entries.filter(entry => !scheduled.some(item => item.key === entry.id)); if (!scheduled.length && !extra.length) return null; return <details key={day} open={range === 'day'}><summary>{day} · {entries.filter(entry => entry.status === 'done').length} registros realizados</summary>{scheduled.map(item => <EntryEditor key={item.key} occurrence={item} entry={entries.find(entry => entry.id === item.key)} save={update} saving={saving} />)}{extra.map(entry => { const routine = data.routines.find(item => item.id === entry.routineId); const p = routine && planForDate(routine, day); return <EntryEditor key={entry.id} occurrence={{ key: entry.id, routineId: entry.routineId, date: day, time: entry.time, plan: p ?? { ...blankPlan(), name: entry.name, effective: day } }} entry={entry} save={update} saving={saving} />; })}</details>; })}
       {!historyDates.some(day => careOccurrences(data.routines, day).length || data.entries.some(entry => entry.date === day)) && <p className="empty">Nenhuma programação ou registro neste período.</p>}
-    </section>
+    </section>}
   </div>;
 }
 

@@ -1,5 +1,7 @@
 # Casa em Ordem
 
+Interface atualizada em 11/12/2026 para o padrão **Saibro & Calcário do Télion** em todos os módulos: calendário semanal, ações do dia em destaque, navegação com ícones e cadastros/bibliotecas em áreas secundárias. Finanças mantém seus dados e recursos; infraestrutura e contratos de armazenamento não mudaram. Assets visuais adaptados do ZIP fornecido pelo usuário.
+
 ## Gestão pessoal integrada
 
 Atualização de 06/12/2026: [integração Télion, Agenda e Gepeto](docs/integracao-telion-agenda.md). Meu Dia agora abre o app; Agenda reúne tarefas por espaço/data e o módulo Treinos oferece os modelos revisáveis do Télion, tênis e mobilidade. A ponte opcional com Gepeto funciona por ferramentas de site em navegador compatível, com propostas aprovadas no app e alternativa de copiar/importar. Nenhuma API de IA paga foi habilitada.
