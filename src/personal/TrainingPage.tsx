@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Cardio, Exercise, PersonalData, Session, Workout } from "./domain";
 import { addDays, civilDate, isTimedExercise, sessionVolume, startSession } from "./logic";
-import { WeekStrip } from "../WeekStrip";
 import { TelionPanel } from "./TelionPanel";
 import { SportsPanel } from "./SportsPanel";
 import { usePersonal } from "./PersonalProvider";
@@ -100,7 +99,6 @@ export function TrainingPage({ date: suppliedDate, onDateChange }: { date?: stri
     <header className="personal-heading telion-page-intro"><div><span className="telion-eyebrow">Movimento · constância</span><h2>Seu próximo movimento.</h2><p className="muted">Um treino de cada vez. O plano e a execução no mesmo lugar.</p></div><span aria-live="polite" className="muted">{saving ? "Salvando…" : ""}</span></header>
     {error && <p role="alert" className="personal-error">{error}</p>}
     {message && <p role="status">{message}</p>}
-    <WeekStrip date={date} onChange={changeDate} today={today} title="Sua semana de treino" counts={day => data.workouts.filter(item => !item.archived && item.weekdays.includes(new Date(`${day}T12:00:00-03:00`).getUTCDay())).length} />
     <nav className="personal-tabs telion-tabs actions" aria-label="Áreas dos treinos">{([['today', 'Meu dia'], ['workouts', 'Biblioteca de fichas'], ['history', 'Histórico'], ['progress', 'Evolução'], ['cardio', 'Cardio'], ['sports', 'Tênis e mobilidade']] as const).map(([value, label]) => <button type="button" key={value} aria-pressed={tab === value} onClick={() => setTab(value)}>{label}</button>)}</nav>
     {activeSession && tab !== "today" && <section className="panel telion-hero"><span className="telion-eyebrow">Sessão em andamento</span><h3>{activeSession.workout.name}</h3><p className="muted">{dateLabel(activeSession.date)} · seu progresso está salvo.</p><button type="button" onClick={() => { setTab("today"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Retomar sessão</button></section>}
     {tab === "today" && !activeSession && <section className="telion-hero panel"><span className="telion-eyebrow">{date === today ? "Hoje" : dateLabel(date)} · treino do dia</span><h3>{data.workouts.find(item => !item.archived && item.weekdays.includes(weekday))?.name ?? "Espaço para se movimentar."}</h3><p className="muted">{date === today ? "Escolha sua ficha e registre cada série no seu ritmo." : "Consulte o planejamento deste dia. As sessões são iniciadas na data de hoje."}</p><div className="actions">{data.workouts.filter(item => !item.archived && item.weekdays.includes(weekday)).map(workout => <button type="button" key={workout.id} disabled={saving} onClick={() => date === today ? void begin(workout) : setTab("workouts")}>{date === today ? `Iniciar ${workout.name}` : `Ver ${workout.name} na biblioteca`}</button>)}<button type="button" onClick={() => setTab("workouts")}>Abrir biblioteca</button></div></section>}

@@ -1,6 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { usePersonal } from "./PersonalProvider";
-import { WeekStrip } from "../WeekStrip";
 import { civilDate, addDays } from "./logic";
 import {
   type AgendaTask,
@@ -546,16 +545,6 @@ export function AgendaPage({
           {error}
         </p>
       )}
-      <WeekStrip
-        date={date}
-        onChange={chooseDate}
-        today={civilDate()}
-        counts={(day) =>
-          tasksForDate(tasks, day, workspace === "all" ? undefined : workspace)
-            .length
-        }
-        title="Sua semana"
-      />
       <div className="actions">
         <label>
           Espaço

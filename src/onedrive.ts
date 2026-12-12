@@ -163,7 +163,7 @@ export async function resumeSignIn(): Promise<AccountInfo | undefined> {
 
 async function acquireToken() {
   await prepareAuth();
-  let account = msal!.getAllAccounts()[0];
+  const account = msal!.getActiveAccount() || msal!.getAllAccounts()[0];
   if (!account) {
     await msal!.loginRedirect({
       scopes,

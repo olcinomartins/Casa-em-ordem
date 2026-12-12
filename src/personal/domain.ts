@@ -23,10 +23,11 @@ export interface Workout { id: string; name: string; muscle: string; weekdays: n
 export interface SetResult { exerciseId: string; index: number; reps: number; load: number; done: boolean; seconds?: number }
 export interface Session { id: string; workoutId: string; date: string; startedAt: string; endedAt?: string; workout: Workout; sets: SetResult[]; notes: string; restUntil?: string }
 export interface Cardio { id: string; date: string; activity: string; minutes: number; distance?: number; notes: string }
+export type TrainingDayPlan = { date: string; kind: "workout"; workoutId: string } | { date: string; kind: "rest"; workoutId?: never };
 export interface SportEntry { id: string; kind: "tennis" | "mobility"; date: string; name: string; minutes: number; notes: string; completed: string[]; feeling?: number; intensity?: number; focus?: string[] }
 export interface PersonalData {
   schemaVersion: 1; owner: string; revision: number; categories: string[];
   routines: CareRoutine[]; entries: CareEntry[]; workouts: Workout[]; sessions: Session[]; cardio: Cardio[];
-  tasks?: AgendaTask[]; sports?: SportEntry[];
+  tasks?: AgendaTask[]; sports?: SportEntry[]; trainingDays?: TrainingDayPlan[];
 }
 export const emptyPersonal = (owner: string): PersonalData => ({ schemaVersion: 1, owner, revision: 0, categories: [...initialCategories], routines: [], entries: [], workouts: [], sessions: [], cardio: [] });

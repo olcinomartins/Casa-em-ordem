@@ -166,3 +166,49 @@ body { margin:0; }
  .telion-app .telion-day-hero{flex-direction:column;align-items:stretch;gap:12px;}.telion-app .telion-day-hero .primary{width:100%;}.telion-app .telion-editor-grid{grid-template-columns:minmax(0,1fr);}
 }
 @media(prefers-reduced-motion:reduce){.telion-app *{scroll-behavior:auto!important;transition:none!important;animation:none!important;}}
+/* Global notifications: one compact indicator, details only when opened. */
+.telion-app .global-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
+.telion-app .global-header-actions .period{flex-wrap:wrap;min-width:0;justify-content:flex-end}
+.telion-app .notification-button{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;flex-shrink:0}
+.telion-app button.notification-error,.telion-app button.notification-error:hover{background:#ff002b;color:#fff;border:2px solid #ff6380;box-shadow:0 0 0 3px #ff002b35,0 4px 18px #a30022aa}
+.telion-app .notification-error>span{background:#fff;color:#c80024;border:1px solid #ff002b}
+.telion-app .notification-popover{max-height:min(76dvh,700px);overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.telion-app .notification-popover p{font-size:12px;line-height:1.5;margin:8px 0}
+.telion-app .notification-popover .telion-data-settings>summary{color:var(--ink);font-size:12px}
+.telion-app .notification-popover .personal-storage.panel{padding:10px;margin:8px 0;box-shadow:none;border-radius:8px}
+.telion-app .notification-popover .personal-storage small{display:block;font-size:11px;line-height:1.5}
+.telion-app .notification-popover .actions{display:flex;flex-wrap:wrap;gap:6px}
+.telion-app .notification-popover .actions>*{max-width:100%;font-size:11px}
+.telion-app .notification-warning{background:#fff0f3;color:#9c0020;border:1px solid #ffb3c1}
+.telion-app .routine-subnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.telion-app .routine-subnav button{flex:1 1 70px;min-width:0;padding:8px 10px;font-size:12px}
+.telion-app .shared-tasks>summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
+@media(max-width:720px){
+ .telion-app .module-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .telion-app>main>header{position:relative;display:flex;align-items:flex-start;gap:8px}
+ .telion-app>main>header>div:first-child{min-width:0;flex:1}
+ .telion-app .global-header-actions{flex:0 0 auto;max-width:100%;align-items:flex-start}
+ .telion-app>main>header:has(.period){flex-wrap:wrap;flex-direction:row}
+ .telion-app>main>header:has(.period)>.global-header-actions{flex:1 1 100%;justify-content:space-between}
+ .telion-app .global-header-actions .period{justify-content:flex-start;gap:6px;flex:1;max-width:calc(100% - 54px)}
+ .telion-app .notification-popover{position:fixed;top:80px;right:12px;width:calc(100vw - 24px);max-width:360px;max-height:calc(100dvh - 180px);box-sizing:border-box}
+}
+.telion-app .notification-popover p,.telion-app .notification-popover .empty{color:var(--ink)}
+.telion-app .notification-popover .notification-warning p{color:#9c0020}
+.telion-app .routine-subnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.telion-app .routine-subnav button{text-align:center;font-size:11px;padding:8px 5px}
+.telion-app .global-header-actions{margin-left:auto}
+/* One shared heading and date row in every area. */
+.telion-app>main>header.app-page-header{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:12px;min-height:0;padding:0;margin:0 0 18px}
+.telion-app .app-page-header>.app-heading-row{display:flex;width:100%;min-width:0;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.telion-app .app-heading-row>div:first-child{display:block;min-width:0;flex:1}
+.telion-app .app-heading-row .telion-eyebrow{display:block;margin:0 0 5px;font-size:10px;line-height:1.2}
+.telion-app .app-page-header .app-heading-row h1{display:block;font-size:32px;line-height:1.15;margin:0;color:#fff2df}
+.telion-app .app-page-header>.simple-date-picker{margin:0;justify-self:start}
+.telion-app .app-heading-row .notification-center{flex:0 0 44px;margin-right:5px}
+.telion-app .finance-filters{margin:0 0 14px;color:#fff2df}
+.telion-app .finance-filters>summary{cursor:pointer;min-height:44px;padding:10px 0;font-size:12px;box-sizing:border-box}
+.telion-app .finance-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px;background:var(--paper-soft);border-radius:10px;color:var(--ink)}
+.telion-app .finance-tools .month-selector{max-width:100%;min-width:0;flex-wrap:wrap}
+@media(max-width:720px){.telion-app>main>header.app-page-header{gap:10px;margin-bottom:16px}.telion-app .app-page-header .app-heading-row h1{font-size:28px}.telion-app .app-page-header>.app-heading-row{min-height:58px}.telion-app .app-page-header>.app-heading-row>div:first-child{display:block}}
+.telion-app .shopping-area-actions{display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px}.telion-app .shopping-area-actions button{min-height:44px;padding:8px 12px}

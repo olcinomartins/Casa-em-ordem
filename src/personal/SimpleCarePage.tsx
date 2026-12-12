@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { Check, X } from 'lucide-react';
-import { SimpleDatePicker } from './SimpleDatePicker';
 import { usePersonal } from './PersonalProvider';
 import { addDays, careOccurrences, civilDate, planForDate, reviseCare } from './logic';
 import { periods, type CareOccurrence, type CarePlan, type CareRoutine, type Period } from './domain';
@@ -10,7 +9,7 @@ import './simple-care.css';
 const days = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const blank = (start: string): CarePlan => ({ name: '', category: 'Corpo', purpose: '', instructions: '', dose: '', period: 'morning', times: [], frequency: 'daily', weekdays: [], intervalDays: 1, start, end: '', status: 'active', notes: '' });
 
-export function SimpleCarePage({ date, onDateChange }: { date: string; onDateChange: (date: string) => void }) {
+export function SimpleCarePage({ date }: { date: string; onDateChange: (date: string) => void }) {
   const { data, update, saving } = usePersonal();
   const today = civilDate();
   const [error, setError] = useState('');
@@ -58,8 +57,6 @@ export function SimpleCarePage({ date, onDateChange }: { date: string; onDateCha
     setEditor(current => current && { ...current, plan: { ...current.plan, [key]: value } });
   }
   return <div className="personal-page simple-care">
-    <header className="telion-page-heading"><p className="telion-eyebrow">Um cuidado de cada vez</p><h1>Rotinas</h1><p>Veja o que tem para fazer e marque como foi.</p></header>
-    <SimpleDatePicker date={date} onDateChange={onDateChange} />
     <section className="panel">
       <div className="personal-heading"><div><h2>Minha checklist</h2><p className="muted">{done} feitas · {skipped} não feitas · {occurrences.length - done - skipped} pendentes</p></div><button onClick={() => edit()}>+ Nova rotina</button></div>
       {date > today && <p className="muted">Este é o plano de um dia futuro. Os registros ficam disponíveis no dia.</p>}

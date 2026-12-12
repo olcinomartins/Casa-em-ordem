@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { WeekStrip } from '../WeekStrip';
 import { usePersonal } from './PersonalProvider';
 import { routineAreas, routineCategories } from './routineAreas';
 import { addDays, careOccurrences, civilDate, planForDate, reviseCare } from './logic';
@@ -111,7 +110,6 @@ export function CarePage({ date: suppliedDate, onDateChange }: { date?: string; 
   const attachment = (value: Attachment | undefined) => value && <a href={value.data} download={value.name}>Baixar {value.name}</a>;
   return <div className="personal-page personal-care">
     <header className="personal-heading telion-page-intro"><div><span className="telion-eyebrow">Cuidado · presença</span><h2>Pequenos cuidados, todos os dias.</h2><p className="muted">Sua rotina organizada por período, com espaço para cada frente da vida.</p></div><button type="button" onClick={() => open()}>Nova rotina</button></header>
-    <WeekStrip date={date} onChange={changeDate} today={today} title="Sua semana de cuidados" counts={day => careOccurrences(data.routines, day).length} />
     <nav className="personal-tabs telion-tabs actions" aria-label="Áreas dos cuidados">{([['day', 'Checklist do dia'], ['library', 'Biblioteca de rotinas'], ['history', 'Histórico e correções']] as const).map(([value, label]) => <button type="button" key={value} aria-pressed={tab === value} onClick={() => setTab(value)}>{label}</button>)}</nav>
     {error && <p role="alert" className="personal-error">{error}</p>}{message && <p role="status">{message}</p>}
     {tab === 'day' && <section className="panel"><div className="telion-section-heading"><h3>{date === today ? "O cuidado de hoje começa aqui." : `Cuidados de ${date.split("-").reverse().join("/")}`}</h3><p>{done} de {occurrences.length} realizados · {occurrences.length - done - skipped} pendentes · {skipped} não realizados</p></div>

@@ -32,7 +32,10 @@ export class PersonalRepository {
     }
     return this.state;
   }
-  open() { return this.remote(() => this.loadNow()); }
+  async open() {
+    await this.remote(() => this.loadNow());
+    if (this.state?.pending && !this.error) this.scheduleSync();
+  }
   private async loadNow() {
     await this.local(() => this.latest());
     try {
@@ -45,7 +48,7 @@ export class PersonalRepository {
             const next = { data: remote.data, etag: remote.etag, pending: false };
             await this.cache.write(next); this.state = next; this.error = "";
           } else if ((remote?.etag ?? null) !== cached.etag) throw new PersonalConflict();
-          else this.error = "Há alterações locais aguardando envio. Use Sincronizar.";
+          else this.error = "";
         } else if (!remote && cached?.etag) {
           throw new Error("O arquivo pessoal não foi encontrado no OneDrive. Sua cópia local foi preservada; recupere o arquivo antes de sincronizar.");
         } else {

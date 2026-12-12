@@ -8,6 +8,15 @@ const setup = (initial?: CacheState) => {
   return { cache, cloud, repo: new PersonalRepository("a", cache, cloud), saved: () => saved };
 };
 describe("repositório pessoal", () => {
+  it("retoma envio pendente ao reabrir quando a versão remota continua igual", async () => {
+    const pending = emptyPersonal("a"); pending.categories.push("Ainda local");
+    const {repo,cloud,saved} = setup({data:pending,etag:"v1",pending:true});
+    cloud.load.mockResolvedValue({data:emptyPersonal("a"),etag:"v1"});
+    await repo.open();
+    await vi.waitFor(()=>expect(cloud.save).toHaveBeenCalledWith(pending,"v1"));
+    await vi.waitFor(()=>expect(saved()?.pending).toBe(false));
+    expect(saved()?.data.categories).toContain("Ainda local");
+  });
   afterEach(() => vi.unstubAllGlobals());
   it("salva nova série localmente enquanto envio anterior está lento", async () => {
     const {repo,cloud,saved} = setup(); await repo.open();

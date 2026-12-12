@@ -1,16 +1,44 @@
-.telion-app .simple-workout-list { display: grid; gap: 14px; }
-.telion-app .simple-workout-list article { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid #183e2b26; }
-.telion-app .simple-workout-list h3 { margin: 0; }
-.telion-app .simple-set-inputs { display: grid; grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) 44px; align-items:end; gap:8px; max-width:440px; margin:16px 0; }
+.telion-app .simple-training { min-width:0; }
+.telion-app .simple-training h2 { margin:0 0 10px; }
+.telion-app .simple-training button { min-height:44px; padding:8px 12px; }
+.telion-app .simple-training input,.telion-app .simple-training select { min-height:44px; min-width:0; width:100%; box-sizing:border-box; }
+.telion-app .simple-workout-list { display:grid; gap:4px; }
+.telion-app .simple-workout-list article { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; border-bottom:1px solid #183e2b26; }
+.telion-app .simple-workout-list article>div { min-width:0; }
+.telion-app .simple-workout-list h3 { margin:0; font-size:17px; overflow-wrap:anywhere; }
+.telion-app .simple-workout-list p { margin:5px 0; font-size:12px; }
+.telion-app .simple-series-list { display:grid; gap:6px; margin:16px 0 8px; }
+.telion-app .simple-set-inputs { display:grid; grid-template-columns:40px minmax(0,1.2fr) minmax(0,1fr) 44px; align-items:end; gap:8px; padding:8px; border:1px solid #183e2b20; border-radius:12px; }
+.telion-app .simple-set-inputs.is-done { background:#eaf4ee; border-color:#bad6c5; }
 .telion-app .simple-set-inputs label { min-width:0; margin:0; font-size:11px; }
 .telion-app .simple-set-inputs input { width:100%; min-width:0; margin:4px 0 0; padding:8px; }
-.telion-app .simple-set-number { align-self:center; font-size:12px; white-space:nowrap; }
-.telion-app .simple-rest { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:16px 0; }
-.telion-app .simple-rest strong { font-size:2rem; font-variant-numeric:tabular-nums; }
-.telion-app .simple-training-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0; }
-.telion-app .simple-active-workout progress { width: 100%; accent-color: #0b4c34; }
-.telion-app .simple-workout-list article>div { min-width:0; }
-.telion-app .simple-workout-list h3 { font-size:19px; }
-.telion-app .simple-workout-list article>button { flex:0 0 44px; }
-.telion-app .simple-workout-list p { font-size:12px; margin:5px 0; }
-.telion-app .simple-training-actions button { min-width:44px; padding:8px 12px; }
+.telion-app .simple-set-inputs button { display:grid; place-items:center; padding:8px; }
+.telion-app .simple-set-number { align-self:center; text-align:center; font-size:16px; font-weight:700; }
+.telion-app .simple-set-number small { display:block; font-size:8px; font-weight:500; }
+.telion-app .simple-rest { display:flex; align-items:center; gap:8px; padding:10px; background:#f5eedf; border-radius:12px; }
+.telion-app .simple-rest strong { font-size:24px; font-variant-numeric:tabular-nums; }
+.telion-app .simple-rest span { flex:1; font-size:11px; }
+.telion-app .simple-training-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:14px 0; }
+.telion-app .simple-training-actions>span { flex:1; text-align:center; font-size:12px; }
+.telion-app .simple-prescription { font-size:13px; margin:6px 0; }
+.telion-app .simple-last-load { margin:8px 0; font-size:12px; color:#426451; }
+.telion-app .simple-exercise-checklist { display:grid; gap:6px; margin:12px 0; }
+.telion-app .simple-exercise-checklist button { display:flex; justify-content:space-between; align-items:center; gap:10px; text-align:left; background:transparent; border:1px solid #183e2b26; }
+.telion-app .simple-exercise-checklist button.is-selected { background:#eaf4ee; border-color:#397256; }
+.telion-app .simple-exercise-checklist span { min-width:0; overflow-wrap:anywhere; }
+.telion-app .simple-exercise-checklist small { flex-shrink:0; font-size:10px; }
+.telion-app .simple-training details { margin:12px 0; }
+.telion-app .simple-training summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-size:13px; }
+.telion-app .simple-training details p,.telion-app .simple-training details li { font-size:12px; overflow-wrap:anywhere; }
+.telion-app .simple-rest-day { color:#397256; }
+.telion-app .simple-workout-editor fieldset { min-width:0; padding:10px; border:1px solid #183e2b26; border-radius:12px; margin:12px 0; }
+.telion-app .simple-workout-editor label { display:block; font-size:12px; }
+.telion-app .simple-workout-editor input { margin:4px 0 8px; }
+.telion-app .simple-preset-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+@media (max-width:360px) { .telion-app .simple-set-inputs { gap:5px; padding:6px; grid-template-columns:34px minmax(0,1fr) minmax(0,.8fr) 44px; } .telion-app .simple-exercise-checklist button { padding:8px; gap:6px; } }
+.telion-app .simple-set-amount { min-width:0; align-self:center; }
+.telion-app .simple-set-inputs .simple-correct-reps { width:100%; min-width:0; min-height:44px; padding:4px; background:transparent; border:0; font-size:12px; line-height:1.3; }
+.telion-app .simple-correct-reps small { display:block; font-size:9px; text-decoration:underline; color:#426451; }
+.telion-app .simple-training .personal-heading>div { min-width:0; }
+.telion-app .simple-training h2 { overflow-wrap:anywhere; }
+.telion-app .simple-training .personal-badge { flex-shrink:0; }

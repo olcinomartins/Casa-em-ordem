@@ -1,6 +1,10 @@
 import { PaymentAccessFields, PaymentAccessPanel } from "./PaymentAccessPanel";
 import { PersonalArea, type PersonalPage } from "./personal/PersonalArea";
 import { weeklyPendingPayments } from "./weeklyPayments";
+import { readFamilyOnSignIn } from "./familyRecovery";
+import type { PersonalSyncNotice } from "./personal/syncNotice";
+import { civilDate } from "./personal/logic";
+import { SimpleDatePicker } from "./personal/SimpleDatePicker";
 import "./personal/personal.css";
 import { MonthNavigator } from "./MonthNavigator";
 import { accessFromForm, loadPaymentAccess, savePaymentAccess, parsePaidAmount } from "./paymentAccess";
@@ -92,6 +96,9 @@ import { nextOutstandingPaymentDue, paymentOccurrenceKey, paymentOccurrencesForM
 import { normalizePaymentUrl } from "./paymentLinks";
 import {
   loadLocalIfPresent,
+  loadLocalRecovery,
+  saveLocalRecovery,
+  clearLocalRecovery,
   markLocalPending,
   hasLocalPending,
   clearLocalPending,
@@ -180,8 +187,7 @@ type QuickExpenseNotice = {
 };
 const nav: [Page, string, typeof BarChart3][] = [
   ["visao", "Visão geral", BarChart3],
-  ["rotinas", "Casa e pagamentos", CheckSquare],
-  ["supermercado", "Compras", ShoppingCart],
+  ["rotinas", "Pagamentos", CheckSquare],
   ["importar", "Movimentações", Upload],
   ["planejamento", "Planejamento", WalletCards],
 ];
@@ -191,7 +197,6 @@ const pageBlocks: Record<Page, ReadonlyArray<[string, string]>> = {
     ["analytics-section", "Análises históricas"],
   ],
   rotinas: [
-    ["quick-tasks", "Agenda e rotinas"],
     ["quick-payments", "Central de pagamentos"],
   ],
   planejamento: [
@@ -381,6 +386,7 @@ export default function App() {
   const refreshGeneration = useRef(0);
   const allowAccountGeneration = useRef(0);
   const connectionGeneration = useRef(0);
+  const connectionBusy = useRef(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [currentMember, setCurrentMember] = useState<"Olcino" | "Mari">(
     "Olcino",
@@ -393,6 +399,10 @@ export default function App() {
   const [page, setPage] = useState<Page>("visao");
   const [module, setModule] = useState<"finance" | PersonalPage>("day");
   const [personalOwner, setPersonalOwner] = useState("");
+  const [selectedDate, setSelectedDate] = useState(civilDate());
+  const [personalSync, setPersonalSync] = useState<PersonalSyncNotice>();
+  const [familyRecovery, setFamilyRecovery] = useState<FamilyData>();
+  const [routineTab, setRoutineTab] = useState<"tasks" | "care" | "agenda" | "shopping">("tasks");
   const [createIntent, setCreateIntent] = useState<CreateIntent>();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [organizingPage, setOrganizingPage] = useState(false);
@@ -409,6 +419,21 @@ export default function App() {
     sectionId: string;
   } | null>(null);
   const [month, setMonth] = useState(initialUiPreferences.month);
+  useEffect(() => {
+    let previous = civilDate();
+    const refresh = () => {
+      const next = civilDate();
+      if (next === previous) return;
+      const former = previous;
+      setSelectedDate(value => value === former ? next : value);
+      setMonth(value => value === former.slice(0, 7) ? next.slice(0, 7) : value);
+      previous = next;
+    };
+    const timer = window.setInterval(refresh, 15000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { clearInterval(timer); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
+  }, []);
   const [view, setView] = useState<CashView>(initialUiPreferences.view);
   const [panelMode, setPanelMode] = useState<"registered" | "realized">("registered");
   const [message, setMessage] = useState("");
@@ -507,6 +532,7 @@ export default function App() {
     if (!authenticated || cloud !== "connected") return;
     const refresh = async () => {
       if (document.visibilityState !== "visible") return;
+      if (hasLocalPending()) return;
       const refreshRequest = ++refreshGeneration.current;
       const mutationAtStart = localMutationGeneration.current;
       try {
@@ -535,6 +561,8 @@ export default function App() {
           setData(remote);
         }
       } catch (error) {
+        if (refreshRequest !== refreshGeneration.current || mutationAtStart !== localMutationGeneration.current) return;
+        setCloud("local");
         setMessage(
           `Não foi possível atualizar do OneDrive: ${(error as Error).message}`,
         );
@@ -560,6 +588,7 @@ export default function App() {
     if (!authenticated || !dataRef.current) return;
     let cancelled = false;
     const refresh = async () => {
+      if (hasLocalPending()) return;
       const mutationAtStart = localMutationGeneration.current;
       try {
         setCloud("syncing");
@@ -595,17 +624,17 @@ export default function App() {
       await signOut();
       throw new Error(`O e-mail ${email} não está autorizado.`);
     }
-    const remote = await loadCloud(
-      () => attempt === allowAccountGeneration.current,
-    ).catch((error) => {
-      if (attempt !== allowAccountGeneration.current) return undefined;
-      throw error;
+    const initial = await readFamilyOnSignIn({
+      pending: hasLocalPending(), readLocal: loadLocalIfPresent, readRecovery: loadLocalRecovery, preserve: saveLocalRecovery,
+      readRemote: () => loadCloud(() => attempt === allowAccountGeneration.current),
+      isCurrent: () => attempt === allowAccountGeneration.current,
     });
-    if (attempt !== allowAccountGeneration.current) return;
+    if (!initial || attempt !== allowAccountGeneration.current) return;
+    const remote = initial.remote;
+    setFamilyRecovery(initial.recovery);
     if (!remote)
       throw new Error("A base familiar do OneDrive não foi encontrada. O aplicativo não abrirá uma cópia local antiga.");
-    // O OneDrive é a fonte oficial. Cache nunca é enviado automaticamente
-    // sobre uma versão remota diferente.
+    // Pendências locais foram preservadas separadamente antes de adotar a versão oficial.
     if (attempt !== allowAccountGeneration.current) return;
     setCurrentMember(
       email === "mariana_camillie@hotmail.com" ? "Mari" : "Olcino",
@@ -695,7 +724,7 @@ export default function App() {
     setMonth(monthOf(notice.date));
     setFocusedTransactionId(notice.transactionId);
     setQuickExpenseNotice(undefined);
-    goToQuickAction("importar", "quick-transactions");
+    goToQuickAction("importar", "quick-transactions", notice.date.slice(0, 10));
   };
   const toggleValues = () =>
     setHideValues((current) => {
@@ -703,6 +732,8 @@ export default function App() {
       return !current;
     });
   const connect = async () => {
+    if (connectionBusy.current) return;
+    connectionBusy.current = true;
     const attempt = ++connectionGeneration.current;
     try {
       refreshGeneration.current += 1;
@@ -710,8 +741,11 @@ export default function App() {
       await signIn();
       await waitForCloudIdle();
       if (attempt !== connectionGeneration.current) return;
-      const remote = await loadCloud(() => attempt === connectionGeneration.current);
-      if (attempt !== connectionGeneration.current) return;
+      const mutationAtStart = localMutationGeneration.current;
+      if (hasLocalPending() && dataRef.current) await saveCloud(dataRef.current);
+      if (attempt !== connectionGeneration.current || mutationAtStart !== localMutationGeneration.current) return;
+      const remote = await loadCloud(() => attempt === connectionGeneration.current && mutationAtStart === localMutationGeneration.current);
+      if (attempt !== connectionGeneration.current || mutationAtStart !== localMutationGeneration.current) return;
       if (!remote) throw new Error("A base familiar do OneDrive não foi encontrada.");
       skipNextAutosave.current = true;
       dataRef.current = remote;
@@ -724,11 +758,51 @@ export default function App() {
       if (attempt !== connectionGeneration.current) return;
       setCloud("local");
       setMessage((e as Error).message);
+    } finally {
+      connectionBusy.current = false;
     }
   };
-  const goToQuickAction = (targetPage: Page, sectionId: string) => {
+  useEffect(() => {
+    if (!authenticated || cloud !== "local") return;
+    const retry = () => {
+      if (document.visibilityState === "visible" && navigator.onLine !== false) void connect();
+    };
+    const timer = window.setInterval(retry, 60000);
+    window.addEventListener("online", retry);
+    window.addEventListener("focus", retry);
+    return () => { clearInterval(timer); window.removeEventListener("online", retry); window.removeEventListener("focus", retry); };
+  }, [authenticated, cloud]);
+  const goToQuickAction = (targetPage: Page, sectionId: string, targetDate?: string) => {
+    if (targetDate) setSelectedDate(targetDate);
+    if (sectionId === "quick-tasks") { setRoutineTab("tasks"); setModule("care"); }
+    else if (targetPage === "supermercado") { setRoutineTab("shopping"); setModule("care"); }
+    else { setMonth((targetDate ?? selectedDate).slice(0,7)); setModule("finance"); }
     setPendingQuickTarget({ page: targetPage, sectionId });
     setPage(targetPage);
+  };
+  const recoverFamilyEdits = async () => {
+    if (!familyRecovery || connectionBusy.current) return;
+    connectionBusy.current = true;
+    const generation = localMutationGeneration.current;
+    try {
+      setCloud("syncing");
+      const remote = await loadCloud(() => generation === localMutationGeneration.current);
+      if (generation !== localMutationGeneration.current) throw new Error("A base mudou. Tente conciliar novamente.");
+      if (!remote) throw new Error("A base familiar não foi encontrada. A recuperação foi mantida.");
+      const current = dataRef.current;
+      await saveCloud(mergeFamilySnapshots(current ? mergeFamilySnapshots(remote, current) : remote, familyRecovery));
+      if (generation !== localMutationGeneration.current) throw new Error("Novas alterações estão em andamento. A recuperação foi mantida para conferência.");
+      const confirmed = await loadCloud(() => generation === localMutationGeneration.current);
+      if (!confirmed || generation !== localMutationGeneration.current) throw new Error("Não foi possível confirmar. A cópia de recuperação foi mantida.");
+      skipNextAutosave.current = true;
+      dataRef.current = confirmed; setData(confirmed);
+      clearLocalPending();
+      await clearLocalRecovery(); setFamilyRecovery(undefined);
+      if (generation !== localMutationGeneration.current) return;
+      setCloud("connected"); setMessage("Registros recuperados e sincronizados. Exclusões da cópia antiga não foram aplicadas.");
+    } catch (error) {
+      setCloud("local"); setMessage((error as Error).message);
+    } finally { connectionBusy.current = false; }
   };
   const startCreation = (
     intent: CreateIntent,
@@ -842,7 +916,7 @@ export default function App() {
     appActionSummary.budgetOverruns.length +
     appActionSummary.pendingTransactions.length +
     appActionSummary.upcomingPayments.length +
-    (cloud === "local" ? 1 : 0);
+    (cloud === "local" ? 1 : 0) + (personalSync?.error ? 1 : 0) + (message ? 1 : 0) + (familyRecovery ? 1 : 0);
   const pageOrderMap = Object.fromEntries(
     pageOrders[page].map((id, index) => [id, index]),
   );
@@ -855,7 +929,7 @@ export default function App() {
           </div>
         </div>
         <nav className="module-nav" aria-label="Módulos">
-          {([["day", "Meu Dia", Home], ["agenda", "Agenda", CalendarDays], ["finance", "Finanças", CircleDollarSign], ["care", "Rotinas", Heart], ["training", "Treinos", Dumbbell]] as const).map(([id, label, Icon]) => <button key={id} className={module === id ? "active" : ""} aria-current={module === id ? "page" : undefined} onClick={() => { setModule(id); setOrganizingPage(false); }}><Icon size={20}/><span>{label}</span></button>)}
+          {([["day", "Início", Home], ["care", "Rotinas", Heart], ["finance", "Finanças", CircleDollarSign], ["training", "Treinos", Dumbbell]] as const).map(([id, label, Icon]) => <button key={id} className={module === id ? "active" : ""} aria-current={module === id ? "page" : undefined} onClick={() => { setModule(id); if (id === "finance") { setMonth(selectedDate.slice(0,7)); if (page === "supermercado") setPage("visao"); } setOrganizingPage(false); }}><Icon size={20}/><span>{label}</span></button>)}
         </nav>
         <div className="aside-foot">
           <button
@@ -873,16 +947,33 @@ export default function App() {
         </div>
       </aside>
       <main>
-        <header>
-          <div>
-            <span className="telion-eyebrow">Casa em Ordem</span>
-            <h1>{module === "finance" ? "Finanças" : module === "agenda" ? "Sua agenda" : module === "training" ? "Movimento & evolução" : module === "care" ? "Rotinas & cuidado" : "Seu dia, em ordem"}</h1>
-            <p>
-              {module === "finance" ? `${data.household.name} · dinheiro compartilhado, decisões em conjunto` : "Casa em Ordem · Rotinas e atividades pessoais"}
-            </p>
+        <header className="app-page-header">
+          <div className="app-heading-row">
+            <div><span className="telion-eyebrow">Casa em Ordem</span><h1>{module === "finance" ? "Finanças" : module === "training" ? "Treinos" : module === "care" ? ({tasks:"Tarefas",care:"Hábitos",agenda:"Agenda",shopping:"Compras"}[routineTab]) : "Início"}</h1></div>
+            <NotificationBell
+              summary={appActionSummary}
+              cloud={cloud}
+              personal={personalSync}
+              systemMessage={message}
+              onClearMessage={() => setMessage("")}
+              onRetryFinance={connect}
+              recoveryAvailable={Boolean(familyRecovery)}
+              onExportRecovery={() => { if (familyRecovery) download("recuperacao-financeira.json", JSON.stringify(familyRecovery, null, 2)); }}
+              onRecover={() => void recoverFamilyEdits()}
+              count={notificationCount}
+              open={notificationsOpen}
+              setOpen={setNotificationsOpen}
+              onNavigate={(targetPage, sectionId) => {
+                setNotificationsOpen(false);
+                goToQuickAction(targetPage, sectionId);
+              }}
+            />
           </div>
-          {module === "finance" && <div className="period">
-            <MonthNavigator month={month} onChange={setMonth} />
+          <SimpleDatePicker date={selectedDate} onDateChange={value=>{setSelectedDate(value);setMonth(value.slice(0,7));}}/>
+        </header>
+        {module === "finance" && <nav className="finance-pages" aria-label="Páginas financeiras">{nav.map(([id, label, Icon]) => <button key={id} className={page === id ? "active" : ""} aria-current={page === id ? "page" : undefined} onClick={() => setPage(id)}><Icon size={18} /><span>{label}</span></button>)}</nav>}
+          {module === "finance" && <details className="finance-filters"><summary>Filtros · {month.split("-").reverse().join("/")}</summary><div className="finance-tools">
+            <MonthNavigator month={month} onChange={value=>{setMonth(value);setSelectedDate(`${value}-01`);}} />
             <button
               className="page-order-button"
               title={organizingPage ? "Concluir ajuste da ordem" : "Ajustar ordem dos blocos"}
@@ -902,33 +993,13 @@ export default function App() {
               {hideValues ? <EyeOff size={18} /> : <Eye size={18} />}
               <span>{hideValues ? "Mostrar" : "Esconder"}</span>
             </button>
-            <NotificationBell
-              summary={appActionSummary}
-              cloud={cloud}
-              count={notificationCount}
-              open={notificationsOpen}
-              setOpen={setNotificationsOpen}
-              onNavigate={(targetPage, sectionId) => {
-                setNotificationsOpen(false);
-                goToQuickAction(targetPage, sectionId);
-              }}
-            />
-          </div>}
-        </header>
-        {module === "finance" && <nav className="finance-pages" aria-label="Páginas financeiras">{nav.map(([id, label, Icon]) => <button key={id} className={page === id ? "active" : ""} aria-current={page === id ? "page" : undefined} onClick={() => setPage(id)}><Icon size={18} /><span>{label}</span></button>)}</nav>}
-        <div hidden={module === "finance"}>{personalOwner ? <PersonalArea owner={personalOwner} page={module === "finance" ? "day" : module} navigate={setModule} paymentCount={date => weeklyPendingPayments(data, date)} onOpenPayments={() => { setModule("finance"); goToQuickAction("rotinas", "quick-payments"); }} /> : <p role="alert">Entre novamente na sua conta Microsoft para abrir o espaço pessoal.</p>}</div>
+
+          </div></details>}
+        {module === "care" && <nav className="routine-subnav" aria-label="Rotinas e agenda">{([["tasks","Tarefas"],["care","Hábitos"],["agenda","Agenda"],["shopping","Compras"]] as const).map(([id,label])=><button key={id} aria-pressed={routineTab===id} onClick={()=>setRoutineTab(id)}>{label}</button>)}</nav>}
+        <div hidden={module === "finance" || module === "care" && routineTab === "shopping"}>{personalOwner ? <PersonalArea owner={personalOwner} date={selectedDate} onDateChange={value=>{setSelectedDate(value);setMonth(value.slice(0,7));}} page={module === "care" ? routineTab === "care" || routineTab === "shopping" ? "care" : "agenda" : module === "finance" ? "day" : module} agendaView={module === "care" && routineTab === "agenda"} navigate={target=>{if(target==="agenda"){setRoutineTab("tasks");setModule("care");}else if(target==="care"){setRoutineTab("care");setModule("care");}else setModule(target);}} onSyncChange={setPersonalSync} paymentCount={date => weeklyPendingPayments(data, date)} onOpenPayments={() => goToQuickAction("rotinas", "quick-payments")} sharedTaskCounts={date=>{const items=data.tasks.filter(task=>Number.isFinite(Date.parse(task.due))&&civilDate(new Date(task.due))===date);return {total:items.length,done:items.filter(task=>task.status==="Concluída").length};}} shoppingCount={(data.shoppingList??[]).filter(item=>item.status==="pending").length} onOpenShopping={()=>{setRoutineTab("shopping");setModule("care");}} /> : <p role="alert">Entre novamente na sua conta Microsoft para abrir o espaço pessoal.</p>}</div>
+        {module === "care" && routineTab === "tasks" && <details id="quick-tasks" className="panel shared-tasks"><summary>Casa · tarefas compartilhadas</summary><Tasks data={data} mutate={mutate} currentMember={currentMember} onCreate={()=>setCreateIntent("task")} creating={createIntent === "task"} onCreateDone={()=>setCreateIntent(undefined)}/></details>}
+        {module === "care" && routineTab === "shopping" && <><div className="shopping-area-actions"><button onClick={()=>startCreation("shopping","supermercado","quick-shopping")}>+ Item</button><button onClick={()=>startCreation("receipt","supermercado","quick-receipts")}>+ Nota</button></div><PageOrderContext.Provider value={Object.fromEntries(pageOrders.supermercado.map((id,index)=>[id,index]))}><div className="page-blocks"><Receipts data={data} mutate={mutate} setMessage={setMessage} currentMember={currentMember} hideValues={hideValues} creatingReceipt={createIntent === "receipt"} creatingShopping={createIntent === "shopping"} onCreateDone={()=>setCreateIntent(undefined)}/></div></PageOrderContext.Provider></>}
         {module === "finance" && <>
-        {message && (
-          <div className="toast" role="status" aria-live="polite">
-            <span>{message}</span>
-            <button
-              aria-label="Fechar mensagem"
-              onClick={() => setMessage("")}
-            >
-              <X size={17} />
-            </button>
-          </div>
-        )}
         {quickExpenseNotice && (
           <div className="action-toast">
             <span
@@ -1046,15 +1117,7 @@ export default function App() {
         )}
         {page === "rotinas" && (
           <>
-            <Collapsible id="quick-tasks" title="Responsabilidades">
-              <Tasks
-                data={data}
-                mutate={mutate}
-                currentMember={currentMember}
-                creating={createIntent === "task"}
-                onCreateDone={() => setCreateIntent(undefined)}
-              />
-            </Collapsible>
+
             <Collapsible id="quick-payments" title="Central de pagamentos">
               <Payments
                 data={data}
@@ -1141,18 +1204,6 @@ export default function App() {
             </Collapsible>
           </>
         )}
-        {page === "supermercado" && (
-          <Receipts
-            data={data}
-            mutate={mutate}
-            setMessage={setMessage}
-            currentMember={currentMember}
-            hideValues={hideValues}
-            creatingReceipt={createIntent === "receipt"}
-            creatingShopping={createIntent === "shopping"}
-            onCreateDone={() => setCreateIntent(undefined)}
-          />
-        )}
         </div>
         </PageOrderContext.Provider>
         </>}
@@ -1224,6 +1275,13 @@ function NotificationBell({
   open,
   setOpen,
   onNavigate,
+  personal,
+  systemMessage,
+  onClearMessage,
+  onRetryFinance,
+  recoveryAvailable,
+  onExportRecovery,
+  onRecover,
 }: {
   summary: ReturnType<typeof selectActionSummary>;
   cloud: "local" | "syncing" | "connected";
@@ -1231,12 +1289,19 @@ function NotificationBell({
   open: boolean;
   setOpen: (open: boolean) => void;
   onNavigate: (page: Page, sectionId: string) => void;
+  personal?: PersonalSyncNotice;
+  systemMessage: string;
+  onClearMessage: () => void;
+  onRetryFinance: () => void;
+  recoveryAvailable: boolean;
+  onExportRecovery: () => void;
+  onRecover: () => void;
 }) {
   return (
     <div className="notification-center">
       <button
-        className="notification-button"
-        aria-label={`Notificações${count ? `: ${count}` : ""}`}
+        className={`notification-button${cloud === "local" || personal?.error || recoveryAvailable ? " notification-error" : ""}`}
+        aria-label={`Notificações${count ? `: ${count}` : ""}${cloud === "local" || personal?.error || recoveryAvailable ? " · erro de sincronização" : ""}`}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
@@ -1251,9 +1316,10 @@ function NotificationBell({
               <X size={17} />
             </button>
           </div>
-          {cloud === "local" && (
-            <div className="notification-warning">OneDrive sem confirmação.</div>
-          )}
+          <section className={cloud === "local" ? "notification-warning" : "notification-item"}><strong>Finanças</strong><p>{cloud === "local" ? "OneDrive sem confirmação. Confira a conexão e tente novamente." : cloud === "syncing" ? "Sincronizando…" : "Atualizadas no OneDrive"}</p><button disabled={cloud === "syncing"} onClick={onRetryFinance}>Sincronizar</button></section>
+          {personal && <section className={personal.error ? "notification-warning" : "notification-item"}><strong>Rotinas e treinos</strong><p>{personal.error || personal.label}</p><button disabled={personal.busy} onClick={personal.retry}>Tentar sincronizar</button>{personal.tools}</section>}
+          {recoveryAvailable && <section className="notification-warning"><strong>Cópia financeira preservada</strong><p>Há alterações de uma abertura anterior sem confirmação de envio. Você pode exportar a cópia ou conciliar os registros com o OneDrive. Registros atuais são mantidos; exclusões da cópia antiga não são aplicadas automaticamente.</p><div className="actions"><button onClick={onExportRecovery}>Exportar cópia</button><button disabled={cloud === "syncing"} onClick={onRecover}>Conciliar registros</button></div></section>}
+          {systemMessage && <section className="notification-item"><p>{systemMessage}</p><button onClick={onClearMessage}>Dispensar</button></section>}
           {summary.overduePayments.length > 0 && (
             <div className="notification-item"><button onClick={() => onNavigate("rotinas", "quick-payments")}>{summary.overduePayments.length} pagamento(s) vencido(s)</button><small>{summary.overduePayments.map(item=>`${item.name} (${item.dueDate})`).join(" · ")}</small></div>
           )}
@@ -5284,12 +5350,14 @@ function Tasks({
   currentMember,
   creating,
   onCreateDone,
+  onCreate,
 }: {
   data: FamilyData;
   mutate: (f: (d: FamilyData) => void) => void;
   currentMember: "Olcino" | "Mari";
   creating: boolean;
   onCreateDone: () => void;
+  onCreate?: () => void;
 }) {
   const [editingTaskId, setEditingTaskId] = useState<string>();
   const [deletingTask, setDeletingTask] = useState<Task>();
@@ -5487,6 +5555,7 @@ function Tasks({
           </p>
         </div>
         <div className="actions">
+          {onCreate && <button onClick={onCreate}>+ Tarefa</button>}
           <button
             onClick={() =>
               download(

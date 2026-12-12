@@ -5,12 +5,13 @@ import { download } from "../storage";
 import { type PersonalData } from "./domain";
 import { civilDate, validatePersonal } from "./logic";
 import { PersonalCloud } from "./cloud";
+import type { PersonalSyncNotice } from "./syncNotice";
 import { PersonalRepository, type CacheState } from "./repository";
 interface PersonalContextValue { data: PersonalData; update: (fn: (draft: PersonalData) => void) => Promise<void>; saving: boolean }
 const Context = createContext<PersonalContextValue | null>(null);
 export function usePersonal() { const value = useContext(Context); if (!value) throw new Error("Área pessoal indisponível."); return value; }
 const database = () => openDB("casa-em-ordem-pessoal", 1, { upgrade(db) { db.createObjectStore("accounts"); } });
-export function PersonalProvider({ owner, children }: { owner: string; children: ReactNode }) {
+export function PersonalProvider({ owner, children, onSyncChange }: { owner: string; children: ReactNode; onSyncChange?: (notice: PersonalSyncNotice) => void }) {
   const [tick, setTick] = useState(0);
   const [savingCount, setSavingCount] = useState(0);
   const saving = savingCount > 0;
@@ -40,13 +41,23 @@ export function PersonalProvider({ owner, children }: { owner: string; children:
   const update = (fn: (draft: PersonalData) => void) => act(() => repo.update(fn));
   void tick;
   const state = ready ? repo.state : undefined;
-  return <div className="personal-area">
-    <section className="telion-sync-bar" aria-label="Sincronização pessoal">
-      <div><small>{saving ? "Salvando…" : state?.pending ? "Salvo neste aparelho · envio pendente" : state ? repo.error ? "Cópia local · conexão pendente" : state.etag === null ? "Seu espaço está pronto" : "OneDrive pessoal atualizado" : (message || repo.error) ? "Não foi possível carregar seus dados" : "Carregando dados pessoais…"}</small></div>
-      <button disabled={saving} onClick={() => void act(() => ready ? repo.sync() : repo.open()).catch(() => {})}>{!state && (message || repo.error) ? "Tentar novamente" : "Sincronizar"}</button>
-    </section>
-    {(message || repo.error) && <p className="personal-error" role="alert">{message || repo.error}</p>}
-    <details className="telion-data-settings">
+  const retryInFlight = useRef(false);
+  const retry = () => {
+    if (retryInFlight.current || saving) return;
+    retryInFlight.current = true;
+    void act(() => repo.open()).catch(() => {}).finally(() => { retryInFlight.current = false; });
+  };
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible" && navigator.onLine !== false) retry();
+    };
+    const timer = window.setInterval(refresh, 60000);
+    window.addEventListener("online", refresh);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { clearInterval(timer); window.removeEventListener("online", refresh); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
+  }, [repo, saving]);
+  const tools = <details className="telion-data-settings">
       <summary>Dados e sincronização</summary>
       <div className="personal-storage panel">
       <div><strong>Seu espaço pessoal</strong><small>Conta Microsoft atual · arquivo separado das finanças · America/Fortaleza</small></div>
@@ -71,7 +82,17 @@ export function PersonalProvider({ owner, children }: { owner: string; children:
       </div>
       <small>Os novos dados usam o espaço disponível no seu OneDrive. Não compartilhe o arquivo CasaEmOrdem-Pessoal-v1.json se quiser manter sua privacidade.</small>
       </div>
-    </details>
+    </details>;
+  useEffect(() => {
+    onSyncChange?.({
+      error: message || repo.error,
+      label: saving ? "Sincronizando dados pessoais…" : state?.pending ? "Dados pessoais salvos no aparelho · envio pendente" : state ? state.etag ? "Dados pessoais atualizados no OneDrive" : "Espaço pessoal pronto" : "Carregando dados pessoais…",
+      busy: saving,
+      retry,
+      tools,
+    });
+  }, [onSyncChange, repo, ready, saving, tick, message]);
+  return <div className="personal-area">
     {state && <Context.Provider value={{ data: state.data, update, saving }}>{children}</Context.Provider>}
   </div>;
 }

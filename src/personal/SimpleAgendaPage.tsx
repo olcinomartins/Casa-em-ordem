@@ -1,13 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { CalendarDays } from "lucide-react";
 import { usePersonal } from "./PersonalProvider";
-import { SimpleDatePicker } from "./SimpleDatePicker";
 import { taskWorkspaces, type AgendaTask, type TaskWorkspace } from "./taskDomain";
 import { taskDoneOn, tasksForDate, toggleTaskDone, validTaskDate } from "./taskLogic";
 import { civilDate } from "./logic";
 import "./simple-agenda.css";
 
-export function SimpleAgendaPage({ date, onDateChange }: { date: string; onDateChange: (date: string) => void }) {
+export function SimpleAgendaPage({ date }: { date: string; onDateChange: (date: string) => void }) {
   const { data, update, saving } = usePersonal();
   const [workspace, setWorkspace] = useState<TaskWorkspace>("personal");
   const [title, setTitle] = useState("");
@@ -73,8 +72,6 @@ export function SimpleAgendaPage({ date, onDateChange }: { date: string; onDateC
     </article>;
   };
   return <div className="personal-page simple-agenda">
-    <header className="telion-page-heading"><p className="telion-eyebrow">Uma coisa de cada vez</p><h1>Tarefas</h1><p className="muted">Anote primeiro. Depois escolha o dia e, se precisar, o horário.</p></header>
-    <SimpleDatePicker date={date} onDateChange={onDateChange} />
     {error && <p className="personal-error" role="alert">{error}</p>}
     <section className="panel">
       <div className="personal-heading"><h2>Minha lista</h2><label>Espaço<select value={workspace} onChange={event => setWorkspace(event.target.value as TaskWorkspace)}>{Object.entries(taskWorkspaces).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label></div>
