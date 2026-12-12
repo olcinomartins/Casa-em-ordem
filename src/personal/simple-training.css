@@ -1,0 +1,10 @@
+.telion-app .simple-workout-list { display: grid; gap: 14px; }
+.telion-app .simple-workout-list article { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid #183e2b26; }
+.telion-app .simple-workout-list h3 { margin: 0; }
+.telion-app .simple-set-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 520px; margin: 20px 0; }
+.telion-app .simple-set-inputs button { grid-column: 1 / -1; min-height: 52px; }
+.telion-app .simple-rest { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 26px 10px; }
+.telion-app .simple-rest strong { font-size: 3.5rem; font-variant-numeric: tabular-nums; }
+.telion-app .simple-training-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0; }
+.telion-app .simple-active-workout progress { width: 100%; accent-color: #0b4c34; }
+@media (max-width: 560px) { .telion-app .simple-workout-list article { align-items: stretch; flex-direction: column; } .telion-app .simple-training-actions button { flex: 1; } }

@@ -1,0 +1,7 @@
+.telion-app .simple-care-row { display:flex; gap:1rem; align-items:center; justify-content:space-between; padding:1rem 0; border-bottom:1px solid rgba(24,62,43,.16); }
+.telion-app .simple-care-row > div:first-child { min-width:0; flex:1; }
+.telion-app .simple-care-row small { display:block; margin-top:.35rem; color:var(--muted); }
+.telion-app .simple-care-row .actions { flex-wrap:wrap; }
+.telion-app .simple-care-row details { margin-top:.5rem; }
+.telion-app .simple-care-examples p { max-width:65ch; }
+@media(max-width:640px) { .telion-app .simple-care-row { align-items:stretch; flex-direction:column; } .telion-app .simple-care-row .actions button { flex:1; } }

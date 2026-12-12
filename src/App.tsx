@@ -1,5 +1,6 @@
 import { PaymentAccessFields, PaymentAccessPanel } from "./PaymentAccessPanel";
 import { PersonalArea, type PersonalPage } from "./personal/PersonalArea";
+import { weeklyPendingPayments } from "./weeklyPayments";
 import "./personal/personal.css";
 import { MonthNavigator } from "./MonthNavigator";
 import { accessFromForm, loadPaymentAccess, savePaymentAccess, parsePaidAmount } from "./paymentAccess";
@@ -915,7 +916,7 @@ export default function App() {
           </div>}
         </header>
         {module === "finance" && <nav className="finance-pages" aria-label="Páginas financeiras">{nav.map(([id, label, Icon]) => <button key={id} className={page === id ? "active" : ""} aria-current={page === id ? "page" : undefined} onClick={() => setPage(id)}><Icon size={18} /><span>{label}</span></button>)}</nav>}
-        <div hidden={module === "finance"}>{personalOwner ? <PersonalArea owner={personalOwner} page={module === "finance" ? "day" : module} navigate={setModule} /> : <p role="alert">Entre novamente na sua conta Microsoft para abrir o espaço pessoal.</p>}</div>
+        <div hidden={module === "finance"}>{personalOwner ? <PersonalArea owner={personalOwner} page={module === "finance" ? "day" : module} navigate={setModule} paymentCount={date => weeklyPendingPayments(data, date)} onOpenPayments={() => { setModule("finance"); goToQuickAction("rotinas", "quick-payments"); }} /> : <p role="alert">Entre novamente na sua conta Microsoft para abrir o espaço pessoal.</p>}</div>
         {module === "finance" && <>
         {message && (
           <div className="toast" role="status" aria-live="polite">

@@ -1,0 +1,12 @@
+.telion-app .simple-task { padding: 16px 0; border-top: 1px solid #183e2b22; }
+.telion-app .simple-task-main, .telion-app .simple-task-actions, .telion-app .simple-task-capture, .telion-app .simple-task-schedule { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+.telion-app .simple-task-main { align-items: center; justify-content: space-between; }
+.telion-app .simple-task-main > div:first-child { flex: 1 1 220px; }
+.telion-app .simple-task small { display: block; margin-top: 5px; color: var(--muted); }
+.telion-app .simple-task-done strong { text-decoration: line-through; opacity: .65; }
+.telion-app .simple-task-capture > label { flex: 1 1 240px; }
+.telion-app .simple-task-schedule { padding-top: 15px; }
+.telion-app .simple-task-schedule label { flex: 1 1 140px; }
+.telion-app .simple-agenda details > summary { cursor: pointer; font-weight: 700; }
+.telion-app .simple-agenda-note { color: #f8eddf; padding: 0 8px; }
+@media(max-width:600px) { .telion-app .simple-task-actions { width: 100%; } .telion-app .simple-task-actions button { flex: 1; } .telion-app .simple-task-capture > button { width: 100%; } }
