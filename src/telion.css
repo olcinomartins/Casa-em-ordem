@@ -1,6 +1,6 @@
 /* Saibro & Calcário, adapted from the Télion visual system supplied by the user.
    Styling only: storage contracts and financial calculations remain independent. */
-:root { font-family: Inter, "DM Sans", system-ui, sans-serif; background:#762f17; }
+:root { font-family: Inter, "DM Sans", system-ui, sans-serif; background:#123f50; }
 body { margin:0; }
 .telion-app {
   --green:#0b4c34; --sage:#739c79; --cream:#efe2cf; --gold:#a5502d;
@@ -9,8 +9,8 @@ body { margin:0; }
   position:relative; isolation:isolate; min-height:100dvh; color:var(--ink);
   grid-template-columns:218px minmax(0,1fr); background:transparent;
 }
-.telion-app::before { content:""; position:fixed; inset:0; z-index:-2; background:#8a421f url('/telion-court.jpeg') center center/cover no-repeat; pointer-events:none; }
-.telion-app::after { content:""; position:fixed; inset:0; z-index:-1; background:linear-gradient(110deg,#401c10a8,#50281735 56%,#35170955); pointer-events:none; }
+.telion-app::before { content:""; position:fixed; inset:0; z-index:-2; background:#123f50 url('/surf-background.jpg') 43% center/cover no-repeat; pointer-events:none; }
+.telion-app::after { content:""; position:fixed; inset:0; z-index:-1; background:linear-gradient(110deg,#062d3bb3,#07374750 56%,#05283670); pointer-events:none; }
 .telion-app > aside { background:#102e23ed; backdrop-filter:blur(16px); border-right:1px solid #ffffff17; padding:30px 15px; gap:8px; overflow-y:auto; }
 .telion-app .brand { padding:0 13px 31px; color:#fff2df; font-family:Georgia,serif; font-size:23px; line-height:1.2; }
 .telion-app .brand small { margin-top:9px; color:#cbbca5; font-size:10px; text-transform:uppercase; letter-spacing:.13em; font-family:Inter,system-ui,sans-serif; }
@@ -142,7 +142,7 @@ body { margin:0; }
 .telion-app .telion-task-card { padding:20px; background:#f8eddf; border:1px solid #ddc8a8; border-radius:11px; margin:10px 0; }
 .telion-app .telion-task-card label:has(input[type="checkbox"]) { display:inline-flex; align-items:center; gap:9px; }
 .telion-app .telion-page-heading { color:#fff2df; }
-.login-page { background:linear-gradient(110deg,#402214a6,#53290f60),url('/telion-court.jpeg') center/cover fixed; }
+.login-page { background:linear-gradient(110deg,#062d3bb3,#07374770),url('/surf-background.jpg') 43% center/cover fixed; }
 .login-card { background:#efe2cf; border:1px solid #dbc4a3; border-radius:18px; color:#173d2a; box-shadow:0 18px 60px #321b1440; }
 .login-card h1 { font-family:Georgia,serif; color:#153e29; font-weight:500; }
 .login-card button.primary { background:#0b4c34; }
