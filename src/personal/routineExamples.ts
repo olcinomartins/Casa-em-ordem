@@ -1,5 +1,15 @@
 import type { CareRoutine, Period, PersonalData } from './domain';
 
+const shortTitles: Record<string, string> = {
+  'Praticar voz e comunicação': 'Voz e comunicação',
+  'Cuidar do cabelo e da pele': 'Cabelo e pele',
+  'Orar e ler a Bíblia': 'Oração e Bíblia',
+  'Cuidar de uma amizade': 'Amizades',
+  'Ler e aprender': 'Leitura',
+};
+/** Presentation only; saved names and custom routines remain unchanged. */
+export const routineTitle = (name: string) => Object.prototype.hasOwnProperty.call(shortTitles, name) ? shortTitles[name] : name;
+
 const examples: { key: string; name: string; category: string; period: Period; instructions: string }[] = [
   { key: 'voice', name: 'Praticar voz e comunicação', category: 'Voz e comunicação', period: 'morning', instructions: 'Ler um trecho em voz alta e praticar uma fala clara, sem forçar a voz.' },
   { key: 'care', name: 'Cuidar do cabelo e da pele', category: 'Rosto e pele', period: 'morning', instructions: 'Seguir os cuidados habituais de cabelo e pele.' },

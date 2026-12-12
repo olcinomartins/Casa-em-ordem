@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { CalendarDays } from "lucide-react";
 import { usePersonal } from "./PersonalProvider";
 import { SimpleDatePicker } from "./SimpleDatePicker";
 import { taskWorkspaces, type AgendaTask, type TaskWorkspace } from "./taskDomain";
@@ -57,9 +58,9 @@ export function SimpleAgendaPage({ date, onDateChange }: { date: string; onDateC
       <div className="simple-task-main">
         <div><strong>{task.title}</strong><small>{task.time || "Sem horário"}{!inDay && task.scheduledDate ? ` · ${task.scheduledDate.split("-").reverse().join("/")}` : ""}{task.recurrence ? " · Recorrente" : ""}</small>{task.project && <small>{task.project}</small>}</div>
         <div className="simple-task-actions">
-          {inDay ? <button disabled={saving} className={done ? "" : "primary"} onClick={() => void run(() => update(draft => { draft.tasks = toggleTaskDone(draft.tasks ?? [], task.id, date); }))}>{done ? "✓ Feito · desfazer" : "Marcar feito"}</button>
-            : <button disabled={saving} className="primary" onClick={() => void run(() => schedule(task.id, date, task.time))}>{date === civilDate() ? "Para hoje" : "Para este dia"}</button>}
-          {!task.recurrence && <button disabled={saving} aria-expanded={editing === task.id} onClick={() => editing === task.id ? setEditing("") : openSchedule(task)}>Dia / horário</button>}
+          {inDay ? <button disabled={saving} className={`compact-icon ${done ? "" : "primary"}`} title={done ? "Desfazer" : "Feito"} aria-label={`${done ? "Desfazer" : "Feito"}: ${task.title}`} onClick={() => void run(() => update(draft => { draft.tasks = toggleTaskDone(draft.tasks ?? [], task.id, date); }))}>{done ? "↶" : "✓"}</button>
+            : <button disabled={saving} className="primary compact-icon" title="Trazer para este dia" aria-label={`Trazer para ${date}: ${task.title}`} onClick={() => void run(() => schedule(task.id, date, task.time))}>+</button>}
+          {!task.recurrence && <button className="compact-icon" title="Agendar" aria-label={`Agendar: ${task.title}`} disabled={saving} aria-expanded={editing === task.id} onClick={() => editing === task.id ? setEditing("") : openSchedule(task)}><CalendarDays size={18} aria-hidden="true" /></button>}
         </div>
       </div>
       {editing === task.id && <form className="simple-task-schedule" onSubmit={event => { event.preventDefault(); void run(() => schedule(task.id, scheduledDate, time)); }}>
@@ -77,7 +78,7 @@ export function SimpleAgendaPage({ date, onDateChange }: { date: string; onDateC
     {error && <p className="personal-error" role="alert">{error}</p>}
     <section className="panel">
       <div className="personal-heading"><h2>Minha lista</h2><label>Espaço<select value={workspace} onChange={event => setWorkspace(event.target.value as TaskWorkspace)}>{Object.entries(taskWorkspaces).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label></div>
-      <form className="simple-task-capture" onSubmit={add}><label htmlFor="simple-task-title">O que você precisa fazer?<input id="simple-task-title" required maxLength={1000} value={title} onChange={event => setTitle(event.target.value)} placeholder="Ex.: separar o livro para leitura" /></label><button className="primary" disabled={saving || !title.trim()}>Adicionar à lista</button></form>
+      <form className="simple-task-capture" onSubmit={add}><label htmlFor="simple-task-title">O que você precisa fazer?<input id="simple-task-title" required maxLength={1000} value={title} onChange={event => setTitle(event.target.value)} placeholder="Ex.: separar o livro para leitura" /></label><button className="primary" disabled={saving || !title.trim()}>Adicionar</button></form>
       <p className="muted">{inbox.length ? "Escolha o que entra no seu dia." : "Sua lista sem data está em dia. Adicione uma tarefa acima."}</p>
       {inbox.map(task => row(task, false))}
     </section>

@@ -2,6 +2,8 @@
 
 Mantido o visual Télion e a infraestrutura existente, sem dependências ou serviços novos.
 
+Atualização visual: data abreviada (12/dez/26), ações de rotina ✓/× na mesma linha (tocar na ação selecionada desfaz), início de treino ▶ e confirmação de série ✓ ao lado de reps/carga. Rotinas em duas colunas quando há espaço e uma coluna no celular, sem empilhar os botões abaixo do nome. Títulos dos exemplos foram abreviados apenas na apresentação. Revisão visual em 320 e 390 pixels e confirmação de série/descanso em prévia fictícia; sem teste em iPhone físico.
+
 - Meu Dia resume as tarefas de todos os espaços, rotinas, treino e pagamentos pendentes da semana selecionada (segunda a domingo). Pagamentos liquidados e dispensados não entram na contagem; projeções recorrentes são deduplicadas e não gravam registros.
 - Agenda abre na captura por título. Para hoje/este dia traz a tarefa ao dia selecionado; Dia/horário permite agendar ou devolver à lista. Importação e recorrências continuam nas opções avançadas.
 - Rotinas abre na checklist por período, com Feito, Não fiz e Desfazer. Cinco exemplos editáveis cobrem voz, cabelo/pele, oração/Bíblia, amizades e leitura. Ajustes de rotinas existentes valem a partir de amanhã, preservando o passado.

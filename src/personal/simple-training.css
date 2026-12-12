@@ -1,10 +1,16 @@
 .telion-app .simple-workout-list { display: grid; gap: 14px; }
 .telion-app .simple-workout-list article { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid #183e2b26; }
 .telion-app .simple-workout-list h3 { margin: 0; }
-.telion-app .simple-set-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 520px; margin: 20px 0; }
-.telion-app .simple-set-inputs button { grid-column: 1 / -1; min-height: 52px; }
-.telion-app .simple-rest { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 26px 10px; }
-.telion-app .simple-rest strong { font-size: 3.5rem; font-variant-numeric: tabular-nums; }
+.telion-app .simple-set-inputs { display: grid; grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) 44px; align-items:end; gap:8px; max-width:440px; margin:16px 0; }
+.telion-app .simple-set-inputs label { min-width:0; margin:0; font-size:11px; }
+.telion-app .simple-set-inputs input { width:100%; min-width:0; margin:4px 0 0; padding:8px; }
+.telion-app .simple-set-number { align-self:center; font-size:12px; white-space:nowrap; }
+.telion-app .simple-rest { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:16px 0; }
+.telion-app .simple-rest strong { font-size:2rem; font-variant-numeric:tabular-nums; }
 .telion-app .simple-training-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0; }
 .telion-app .simple-active-workout progress { width: 100%; accent-color: #0b4c34; }
-@media (max-width: 560px) { .telion-app .simple-workout-list article { align-items: stretch; flex-direction: column; } .telion-app .simple-training-actions button { flex: 1; } }
+.telion-app .simple-workout-list article>div { min-width:0; }
+.telion-app .simple-workout-list h3 { font-size:19px; }
+.telion-app .simple-workout-list article>button { flex:0 0 44px; }
+.telion-app .simple-workout-list p { font-size:12px; margin:5px 0; }
+.telion-app .simple-training-actions button { min-width:44px; padding:8px 12px; }

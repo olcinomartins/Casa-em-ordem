@@ -10,3 +10,4 @@
 .telion-app .simple-agenda details > summary { cursor: pointer; font-weight: 700; }
 .telion-app .simple-agenda-note { color: #f8eddf; padding: 0 8px; }
 @media(max-width:600px) { .telion-app .simple-task-actions { width: 100%; } .telion-app .simple-task-actions button { flex: 1; } .telion-app .simple-task-capture > button { width: 100%; } }
+.telion-app .simple-task-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.telion-app .simple-task-actions{width:auto;flex-wrap:nowrap;gap:4px}.telion-app .simple-task-actions button{flex:0 0 44px}.telion-app .simple-task-main strong{overflow-wrap:anywhere}.telion-app .simple-task-capture{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.telion-app .simple-task-capture>button{width:auto}.telion-app .simple-task-capture>label{min-width:0}

@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react';
+import { Check, X } from 'lucide-react';
 import { SimpleDatePicker } from './SimpleDatePicker';
 import { usePersonal } from './PersonalProvider';
 import { addDays, careOccurrences, civilDate, planForDate, reviseCare } from './logic';
 import { periods, type CareOccurrence, type CarePlan, type CareRoutine, type Period } from './domain';
-import { addRoutineExamples, routineExamples } from './routineExamples';
+import { addRoutineExamples, routineExamples, routineTitle } from './routineExamples';
 import './simple-care.css';
 
 const days = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -65,15 +66,15 @@ export function SimpleCarePage({ date, onDateChange }: { date: string; onDateCha
       {!occurrences.length && <p className="muted">Sem rotinas para este dia. Adicione uma rotina ou use os exemplos abaixo.</p>}
       {Object.entries(periods).map(([period, label]) => {
         const items = occurrences.filter(item => item.plan.period === period);
-        return items.length > 0 && <section key={period}><h3>{label}</h3>{items.map(item => {
+        return items.length > 0 && <section key={period}><h3>{label}</h3><div className="simple-care-items">{items.map(item => {
           const entry = data.entries.find(value => value.id === item.key);
           return <article className="simple-care-row" key={item.key}>
-            <div><strong>{item.plan.name}</strong><small>{item.time || 'Sem horário fixo'} · {entry ? entry.status === 'done' ? 'Feito' : 'Não fiz' : 'Pendente'}</small>
-              {item.plan.instructions && <details><summary>Como fazer</summary><p>{item.plan.instructions}</p></details>}
+            <div><strong>{routineTitle(item.plan.name)}</strong><small>{item.time && `${item.time} · `}{entry ? entry.status === 'done' ? 'Feito' : 'Não fiz' : 'Pendente'}</small>
+              {item.plan.instructions && <details><summary>Detalhes</summary><p>{item.plan.instructions}</p></details>}
             </div>
-            <div className="actions"><button disabled={saving || date > today || entry?.status === 'done'} onClick={() => record(item, 'done')} aria-label={`Feito: ${item.plan.name}`}>✓ Feito</button><button disabled={saving || date > today || entry?.status === 'skipped'} onClick={() => record(item, 'skipped')} aria-label={`Não fiz: ${item.plan.name}`}>Não fiz</button>{entry && <button disabled={saving} onClick={() => record(item)}>Desfazer</button>}</div>
+            <div className="compact-status-actions"><button className="compact-icon" disabled={saving || date > today} aria-pressed={entry?.status === 'done'} title={entry?.status === 'done' ? 'Desfazer' : 'Feito'} onClick={() => record(item, entry?.status === 'done' ? undefined : 'done')} aria-label={`${entry?.status === 'done' ? 'Desfazer feito' : 'Feito'}: ${item.plan.name}`}><Check size={18} aria-hidden="true" /></button><button className="compact-icon" disabled={saving || date > today} aria-pressed={entry?.status === 'skipped'} title={entry?.status === 'skipped' ? 'Desfazer' : 'Não fiz'} onClick={() => record(item, entry?.status === 'skipped' ? undefined : 'skipped')} aria-label={`${entry?.status === 'skipped' ? 'Desfazer não fiz' : 'Não fiz'}: ${item.plan.name}`}><X size={18} aria-hidden="true" /></button></div>
           </article>;
-        })}</section>;
+        })}</div></section>;
       })}
     </section>
     {missingExamples && <section className="panel simple-care-examples"><h2>Começar com as suas rotinas</h2><p>Cinco exemplos: voz e comunicação, cabelo e pele, oração e Bíblia, amizades e leitura. Começam hoje, sem horário fixo. Você pode ajustar tudo.</p><button className="primary" disabled={saving} onClick={() => void mutate(draft => addRoutineExamples(draft, today), 'Exemplos adicionados. Ajuste a frequência quando quiser.')}>Usar exemplos de rotina</button></section>}

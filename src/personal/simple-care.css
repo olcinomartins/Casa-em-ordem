@@ -1,7 +1,10 @@
-.telion-app .simple-care-row { display:flex; gap:1rem; align-items:center; justify-content:space-between; padding:1rem 0; border-bottom:1px solid rgba(24,62,43,.16); }
+.telion-app .simple-care-row { display:flex; gap:.6rem; align-items:center; justify-content:space-between; padding:.7rem 0; border-bottom:1px solid rgba(24,62,43,.16); }
 .telion-app .simple-care-row > div:first-child { min-width:0; flex:1; }
 .telion-app .simple-care-row small { display:block; margin-top:.35rem; color:var(--muted); }
-.telion-app .simple-care-row .actions { flex-wrap:wrap; }
+.telion-app .compact-status-actions { display:flex; flex:0 0 auto; gap:4px; }
+.telion-app .simple-care-row strong { font-size:14px; overflow-wrap:anywhere; }
+.telion-app .simple-care-row small,.telion-app .simple-care-row summary { font-size:11px; }
+.telion-app .simple-care-items { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:1.5rem; }
 .telion-app .simple-care-row details { margin-top:.5rem; }
 .telion-app .simple-care-examples p { max-width:65ch; }
-@media(max-width:640px) { .telion-app .simple-care-row { align-items:stretch; flex-direction:column; } .telion-app .simple-care-row .actions button { flex:1; } }
+@media(max-width:900px) { .telion-app .simple-care-items { grid-template-columns:1fr; } }
