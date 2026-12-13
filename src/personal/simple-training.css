@@ -94,3 +94,4 @@
 .telion-app .simple-training .simple-round .simple-prescription{text-align:right;font-size:11px;margin:4px 0}
 @media(max-width:360px){.telion-app .simple-preview-meta{max-width:145px}.telion-app .simple-preview-meta span{font-size:10px}.telion-app .simple-preview-row h3{font-size:12px}}
 .telion-app .simple-preview .simple-preview-row:last-child{margin-bottom:0}.telion-app .simple-training .personal-heading{margin-bottom:8px}
+.telion-app .simple-training>section.simple-picker-panel{padding:8px 10px}
