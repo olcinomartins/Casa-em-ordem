@@ -212,3 +212,11 @@ body { margin:0; }
 .telion-app .finance-tools .month-selector{max-width:100%;min-width:0;flex-wrap:wrap}
 @media(max-width:720px){.telion-app>main>header.app-page-header{gap:10px;margin-bottom:16px}.telion-app .app-page-header .app-heading-row h1{font-size:28px}.telion-app .app-page-header>.app-heading-row{min-height:58px}.telion-app .app-page-header>.app-heading-row>div:first-child{display:block}}
 .telion-app .shopping-area-actions{display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px}.telion-app .shopping-area-actions button{min-height:44px;padding:8px 12px}
+/* Shared controls first, page title below, in every module. */
+.telion-app .app-page-header>.app-heading-row{min-height:56px;gap:10px}
+.telion-app .app-heading-row>.simple-date-picker:first-child{display:flex;flex:0 1 auto;margin:0;min-width:0}
+.telion-app .app-page-title{min-width:0}
+.telion-app .app-page-title .telion-eyebrow{display:block;margin:0 0 5px;font-size:10px;line-height:1.2}
+.telion-app .app-page-header .app-page-title h1{display:block;font-size:32px;line-height:1.15;margin:0;color:#fff2df}
+@media(max-width:720px){.telion-app .app-page-header .app-page-title h1{font-size:28px}.telion-app .app-page-header>.app-heading-row{min-height:56px}}
+@media(max-width:380px){.telion-app .app-heading-row>.simple-date-picker{gap:3px;padding:4px}.telion-app .app-heading-row .simple-date-picker>button{padding:7px;font-size:11px}.telion-app .app-heading-row .compact-date{padding:0 5px;font-size:11px;gap:3px}.telion-app .app-page-header>.app-heading-row{gap:6px}}

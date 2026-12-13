@@ -929,7 +929,7 @@ export default function App() {
           </div>
         </div>
         <nav className="module-nav" aria-label="Módulos">
-          {([["day", "Início", Home], ["care", "Rotinas", Heart], ["finance", "Finanças", CircleDollarSign], ["training", "Treinos", Dumbbell]] as const).map(([id, label, Icon]) => <button key={id} className={module === id ? "active" : ""} aria-current={module === id ? "page" : undefined} onClick={() => { setModule(id); if (id === "finance") { setMonth(selectedDate.slice(0,7)); if (page === "supermercado") setPage("visao"); } setOrganizingPage(false); }}><Icon size={20}/><span>{label}</span></button>)}
+          {([["day", "Home", Home], ["care", "Tarefa", Heart], ["finance", "Finanças", CircleDollarSign], ["training", "Treinos", Dumbbell]] as const).map(([id, label, Icon]) => <button key={id} className={module === id ? "active" : ""} aria-current={module === id ? "page" : undefined} onClick={() => { setModule(id); if (id === "finance") { setMonth(selectedDate.slice(0,7)); if (page === "supermercado") setPage("visao"); } setOrganizingPage(false); }}><Icon size={20}/><span>{label}</span></button>)}
         </nav>
         <div className="aside-foot">
           <button
@@ -949,7 +949,7 @@ export default function App() {
       <main>
         <header className="app-page-header">
           <div className="app-heading-row">
-            <div><span className="telion-eyebrow">Casa em Ordem</span><h1>{module === "finance" ? "Finanças" : module === "training" ? "Treinos" : module === "care" ? ({tasks:"Tarefas",care:"Hábitos",agenda:"Agenda",shopping:"Compras"}[routineTab]) : "Início"}</h1></div>
+            <SimpleDatePicker date={selectedDate} onDateChange={value=>{setSelectedDate(value);setMonth(value.slice(0,7));}}/>
             <NotificationBell
               summary={appActionSummary}
               cloud={cloud}
@@ -969,7 +969,7 @@ export default function App() {
               }}
             />
           </div>
-          <SimpleDatePicker date={selectedDate} onDateChange={value=>{setSelectedDate(value);setMonth(value.slice(0,7));}}/>
+          <div className="app-page-title"><span className="telion-eyebrow">Casa em Ordem</span><h1>{module === "finance" ? "Finanças" : module === "training" ? "Treinos" : module === "care" ? "Tarefa" : "Home"}</h1></div>
         </header>
         {module === "finance" && <nav className="finance-pages" aria-label="Páginas financeiras">{nav.map(([id, label, Icon]) => <button key={id} className={page === id ? "active" : ""} aria-current={page === id ? "page" : undefined} onClick={() => setPage(id)}><Icon size={18} /><span>{label}</span></button>)}</nav>}
           {module === "finance" && <details className="finance-filters"><summary>Filtros · {month.split("-").reverse().join("/")}</summary><div className="finance-tools">
