@@ -24,7 +24,7 @@ body { margin:0; }
 .telion-app > main > header { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:28px; min-height:60px; color:#fff2df; }
 .telion-app > main > header p { color:#edd6bb; font-size:11px; letter-spacing:.05em; line-height:1.6; margin:6px 0 0; display:block; }
 .telion-app > main > header h1 { display:block; font-family:Georgia,serif; font-weight:500; letter-spacing:-.025em; font-size:clamp(28px,3vw,40px); line-height:1.15; color:#fff2df; margin:0; text-shadow:0 2px 12px #38150677; }
-.telion-app h1,.telion-app h2,.telion-app h3,.telion-app h4 { overflow-wrap:anywhere; }
+.telion-app h1,.telion-app h2,.telion-app h3,.telion-app h4 { overflow-wrap:break-word; word-break:normal; }
 .telion-app h2,.telion-app h3 { font-family:Georgia,serif; font-weight:500; letter-spacing:-.02em; color:var(--ink); }
 .telion-app h2 { font-size:25px; margin:0 0 14px; line-height:1.2; }
 .telion-app h3 { font-size:21px; margin:0 0 10px; }
