@@ -19,3 +19,12 @@
 .telion-app .simple-agenda .unified-repeat{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px}
 .telion-app .simple-agenda .unified-habits .panel{box-shadow:none;padding:10px 0;border:0;background:transparent}
 .telion-app .routine-subnav{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Native date/time controls need explicit bounds, especially on iOS. */
+.telion-app .simple-agenda .simple-task-schedule{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;min-width:0;width:100%;box-sizing:border-box}
+.telion-app .simple-agenda .simple-task-schedule>label{min-width:0;max-width:100%;margin:0}
+.telion-app .simple-agenda .simple-task-schedule input:not([type="checkbox"]){display:block;box-sizing:border-box;min-width:0;width:100%;max-width:100%;min-height:44px;overflow:hidden}
+.telion-app .simple-agenda .simple-task-schedule input::-webkit-date-and-time-value{min-width:0;text-align:left}
+.telion-app .simple-agenda .simple-task-schedule .unified-repeat{grid-column:1/-1}
+.telion-app .simple-agenda .simple-task-schedule>button{min-width:0;white-space:normal}
+.telion-app details.shared-tasks{margin-top:17px}
+@media(max-width:480px){.telion-app .simple-agenda .simple-task-schedule{grid-template-columns:minmax(0,1fr)}}
