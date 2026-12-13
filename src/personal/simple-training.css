@@ -67,3 +67,13 @@
 .telion-app .simple-training .simple-set-inputs>button { min-width:44px; }
 .telion-app .simple-workout-choices button.is-selected{color:var(--ink)}
 .telion-app .simple-editor-order{display:flex;justify-content:flex-end;gap:4px}.telion-app .simple-editor-order button{display:grid;place-items:center;width:44px;padding:0}
+.telion-app .training-history-actions,.telion-app .training-history-notice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.telion-app .training-history-actions button{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.telion-app .training-history-notice{padding:10px;border:1px solid var(--line);border-radius:8px;font-size:12px}
+.telion-app .training-history-notice span{flex:1 1 120px}
+.telion-app .training-history fieldset{min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;margin:10px 0}
+.telion-app .history-set-row{display:grid;grid-template-columns:18px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin:8px 0}
+.telion-app .history-set-row label{font-size:11px;min-width:0;margin:0}
+.telion-app .history-set-row .history-done{display:flex;flex-direction:column;align-items:center}
+.telion-app .history-set-row .history-done input{width:24px;height:44px;min-height:44px;margin:0}
+.telion-app .training-history textarea{width:100%;box-sizing:border-box}

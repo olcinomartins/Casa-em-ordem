@@ -10,4 +10,6 @@ Exemplo: Crossover + Supino reto, três rodadas, dez repetições de cada. Cada 
 
 Tênis e mobilidade foram retirados da interface de treinos. Registros antigos permanecem preservados nos backups.
 
-Validação: 185 testes em 39 arquivos, incluindo limites de sete dias, zeros, sessões parciais, cargas separadas, descanso por rodada, edição/reordenação de grupos e compatibilidade com backups. TypeScript/build de produção. A inspeção visual desta entrega foi limitada pela retomada manual do navegador; nenhum teste alterou dados reais da conta Microsoft.
+O histórico permite editar data, cargas, repetições/segundos, séries feitas e observações de sessões encerradas. Apagar está disponível também para sessões em andamento, com confirmação e Desfazer enquanto a tela permanece aberta. Os ajustes alteram apenas o registro, preservando a ficha original; contagem semanal e últimas cargas são recalculadas. Alterações concorrentes impedem salvar ou apagar sobre dados mais recentes. A lista oferece Ver todos para registros antigos.
+
+Validação: 188 testes em 40 arquivos, incluindo limites de sete dias, zeros, sessões parciais, cargas separadas, descanso por rodada, edição/reordenação de grupos, edição/exclusão do histórico e compatibilidade com backups. TypeScript/build de produção. A inspeção visual desta entrega foi limitada pela retomada manual do navegador; nenhum teste alterou dados reais da conta Microsoft.
