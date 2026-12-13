@@ -77,3 +77,20 @@
 .telion-app .history-set-row .history-done{display:flex;flex-direction:column;align-items:center}
 .telion-app .history-set-row .history-done input{width:24px;height:44px;min-height:44px;margin:0}
 .telion-app .training-history textarea{width:100%;box-sizing:border-box}
+/* Compact sheet selection and two-line exercise summaries. */
+.telion-app .simple-workout-choices{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;max-width:100%;padding:2px 0;scrollbar-width:thin}
+.telion-app .simple-workout-choices button{flex:0 0 auto;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:6px 8px;white-space:nowrap}
+.telion-app .simple-workout-choices strong{font-size:14px}.telion-app .simple-workout-choices span{font-size:12px;font-variant-numeric:tabular-nums}
+.telion-app .simple-training .personal-heading h2 small{font:11px system-ui,sans-serif;color:var(--muted);white-space:nowrap}
+.telion-app .simple-preview .simple-preview-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 0;margin:0}
+.telion-app .simple-preview-row h3{font:600 13px/1.35 system-ui,sans-serif;margin:0;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.telion-app .simple-preview-meta{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:3px;max-width:165px;min-width:0}
+.telion-app .simple-preview-meta span,.telion-app .simple-preview-meta small{display:block;font-size:11px;line-height:1.35;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.telion-app .simple-preview-meta small{color:var(--muted);font-size:10px}
+.telion-app .simple-training .simple-preview{margin-bottom:12px}
+.telion-app .simple-training .simple-inline-last{text-align:right;font-size:10px;margin:4px 0}
+.telion-app .simple-training .simple-accordion-content>.simple-prescription{text-align:right;font-size:11px;margin:4px 0}
+.telion-app .simple-training .simple-round{gap:4px;margin-top:4px}
+.telion-app .simple-training .simple-round .simple-prescription{text-align:right;font-size:11px;margin:4px 0}
+@media(max-width:360px){.telion-app .simple-preview-meta{max-width:145px}.telion-app .simple-preview-meta span{font-size:10px}.telion-app .simple-preview-row h3{font-size:12px}}
+.telion-app .simple-preview .simple-preview-row:last-child{margin-bottom:0}.telion-app .simple-training .personal-heading{margin-bottom:8px}

@@ -4,6 +4,8 @@ A entrada de Treinos mostra as fichas e a quantidade de sessões totalmente conc
 
 Escolher uma ficha abre a prévia com últimas cargas; Começar inicia a sessão explicitamente. Uma sessão aberta pode ser retomada. A sessão contém somente a checklist de exercícios expansíveis: tocar abre os campos logo abaixo, tocar novamente recolhe. Os títulos dos exercícios não têm numeração. Recolher mantém os campos digitados, e trocar de exercício continua livre.
 
+A seleção usa uma única linha de letra e contagem (A 0, B 1…). O nome completo aparece ao escolher. Na prévia, o exercício fica à esquerda e o resumo em duas linhas à direita: séries/repetições/descanso e última carga. Cargas diferentes na última sessão aparecem como intervalo compacto. O aviso genérico dos exemplos não é mostrado; os dados gravados são preservados.
+
 Para combinar exercícios, use Editar na ficha, organize a ordem pelas setas e marque Combinar com anterior. Séries e descanso são compartilhados entre os componentes; repetições e carga permanecem próprias de cada exercício. Alterar a ficha vale para as próximas sessões, sem reescrever o histórico.
 
 Exemplo: Crossover + Supino reto, três rodadas, dez repetições de cada. Cada rodada contém um registro de carga/OK para Crossover e outro para Supino: seis registros no total. O descanso começa apenas quando os dois componentes da rodada estiverem feitos. Corrigir uma carga já registrada não reinicia o descanso; preencher fora de ordem não conclui as séries restantes.
