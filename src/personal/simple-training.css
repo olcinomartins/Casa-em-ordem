@@ -116,3 +116,6 @@
  .telion-app .simple-training .simple-accordion-content{padding:4px 5px 6px}
 }
 @media(min-width:900px){.telion-app .simple-training .simple-exercise-checklist{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.telion-app .simple-training .simple-sheet-tools{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;padding:10px 12px}
+.telion-app .simple-training .simple-sheet-tools details{margin:0;flex:1;min-width:150px}
+.telion-app .simple-training .simple-sheet-tools summary{padding:0}

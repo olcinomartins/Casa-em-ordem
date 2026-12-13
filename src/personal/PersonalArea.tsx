@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { PersonalProvider, usePersonal } from "./PersonalProvider";
 import { CarePage } from "./CarePage";
-import { TrainingPage } from "./TrainingPage";
 import { AgendaPage } from "./AgendaPage";
 import { SimpleCarePage } from "./SimpleCarePage";
 import { SimpleTrainingPage } from "./SimpleTrainingPage";
@@ -20,10 +19,10 @@ export function PersonalArea({owner,page,navigate,paymentCount,onOpenPayments,on
  useEffect(()=>setAdvanced(false),[page,agendaView]);
  const dateProps={date,onDateChange};
  return <PersonalProvider key={owner} owner={owner} onSyncChange={onSyncChange}>
-  {page!=="day"&&<div className="simple-advanced"><button aria-pressed={advanced} onClick={()=>setAdvanced(value=>!value)}>{advanced?"Voltar ao modo simples":"Opções avançadas"}</button></div>}
+  {page!=="day"&&page!=="training"&&<div className="simple-advanced"><button aria-pressed={advanced} onClick={()=>setAdvanced(value=>!value)}>{advanced?"Voltar ao modo simples":"Opções avançadas"}</button></div>}
   {page==="day"?<MyDay {...dateProps} navigate={navigate} paymentCount={paymentCount?.(date)} onOpenPayments={onOpenPayments} sharedTasks={sharedTaskCounts?.(date)} shoppingCount={shoppingCount} onOpenShopping={onOpenShopping}/>
    :page==="care"?advanced?<CarePage {...dateProps}/>:<SimpleCarePage {...dateProps}/>
-   :page==="training"?advanced?<TrainingPage {...dateProps}/>:<SimpleTrainingPage {...dateProps}/>
+   :page==="training"?<SimpleTrainingPage {...dateProps}/>
    :advanced||agendaView?<><AgendaPage {...dateProps}/><GepetoPanel/></>:<SimpleAgendaPage {...dateProps}/>}
  </PersonalProvider>;
 }
