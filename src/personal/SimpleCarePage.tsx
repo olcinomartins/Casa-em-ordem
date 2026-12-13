@@ -9,7 +9,7 @@ import './simple-care.css';
 const days = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const blank = (start: string): CarePlan => ({ name: '', category: 'Corpo', purpose: '', instructions: '', dose: '', period: 'morning', times: [], frequency: 'daily', weekdays: [], intervalDays: 1, start, end: '', status: 'active', notes: '' });
 
-export function SimpleCarePage({ date }: { date: string; onDateChange: (date: string) => void }) {
+export function SimpleCarePage({ date, managementOnly = false }: { date: string; onDateChange: (date: string) => void; managementOnly?: boolean }) {
   const { data, update, saving } = usePersonal();
   const today = civilDate();
   const [error, setError] = useState('');
@@ -57,7 +57,7 @@ export function SimpleCarePage({ date }: { date: string; onDateChange: (date: st
     setEditor(current => current && { ...current, plan: { ...current.plan, [key]: value } });
   }
   return <div className="personal-page simple-care">
-    <section className="panel">
+    {!managementOnly && <section className="panel">
       <div className="personal-heading"><div><h2>Minha checklist</h2><p className="muted">{done} feitas · {skipped} não feitas · {occurrences.length - done - skipped} pendentes</p></div><button onClick={() => edit()}>+ Nova rotina</button></div>
       {date > today && <p className="muted">Este é o plano de um dia futuro. Os registros ficam disponíveis no dia.</p>}
       {!occurrences.length && <p className="muted">Sem rotinas para este dia. Adicione uma rotina ou use os exemplos abaixo.</p>}
@@ -73,7 +73,8 @@ export function SimpleCarePage({ date }: { date: string; onDateChange: (date: st
           </article>;
         })}</div></section>;
       })}
-    </section>
+    </section>}
+    {managementOnly && <button onClick={() => edit()}>+ Hábito</button>}
     {missingExamples && <section className="panel simple-care-examples"><h2>Começar com as suas rotinas</h2><p>Cinco exemplos: voz e comunicação, cabelo e pele, oração e Bíblia, amizades e leitura. Começam hoje, sem horário fixo. Você pode ajustar tudo.</p><button className="primary" disabled={saving} onClick={() => void mutate(draft => addRoutineExamples(draft, today), 'Exemplos adicionados. Ajuste a frequência quando quiser.')}>Usar exemplos de rotina</button></section>}
     {error && <p role="alert" className="personal-error">{error}</p>}{message && <p role="status" className="panel">{message}</p>}
     {editor && <section className="panel"><h2>{editor.id ? 'Ajustar rotina' : 'Nova rotina'}</h2><form className="personal-form" onSubmit={save}>
@@ -86,6 +87,6 @@ export function SimpleCarePage({ date }: { date: string; onDateChange: (date: st
       <div className="actions"><button className="primary" disabled={saving}>Salvar rotina</button><button type="button" onClick={() => setEditor(undefined)}>Cancelar</button></div>
       {editor.id && <p className="muted">Ajustes valem a partir de amanhã.</p>}
     </form></section>}
-    <details className="panel"><summary>Ajustar minhas rotinas</summary>{data.routines.filter(item => !item.archivedFrom || item.archivedFrom > today).map(item => { const plan = planForDate(item, addDays(today, 1)) ?? item.revisions[item.revisions.length - 1]; return <div className="simple-care-row" key={item.id}><span>{plan.name}{plan.status !== 'active' ? ' · pausada/concluída' : ''}</span><button disabled={saving} onClick={() => edit(item)}>Ajustar</button></div>; })}<p className="muted">Histórico, pausas e detalhes completos estão nas opções avançadas.</p></details>
+    <details className="panel"><summary>Ajustar minhas rotinas</summary>{data.routines.filter(item => !item.archivedFrom || item.archivedFrom > today).map(item => { const plan = planForDate(item, addDays(today, 1)) ?? item.revisions[item.revisions.length - 1]; return <div className="simple-care-row" key={item.id}><span>{plan.name}{plan.status !== 'active' ? ' · pausada/concluída' : ''}</span><button disabled={saving} onClick={() => edit(item)}>Ajustar</button></div>; })}</details>
   </div>;
 }

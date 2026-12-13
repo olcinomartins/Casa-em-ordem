@@ -11,3 +11,11 @@
 .telion-app .simple-agenda-note { color: #f8eddf; padding: 0 8px; }
 @media(max-width:600px) { .telion-app .simple-task-actions { width: 100%; } .telion-app .simple-task-actions button { flex: 1; } .telion-app .simple-task-capture > button { width: 100%; } }
 .telion-app .simple-task-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.telion-app .simple-task-actions{width:auto;flex-wrap:nowrap;gap:4px}.telion-app .simple-task-actions button{flex:0 0 44px}.telion-app .simple-task-main strong{overflow-wrap:anywhere}.telion-app .simple-task-capture{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.telion-app .simple-task-capture>button{width:auto}.telion-app .simple-task-capture>label{min-width:0}
+.telion-app .simple-agenda .simple-task{padding:10px 0}
+.telion-app .simple-agenda .simple-task-main strong{font-size:14px;line-height:1.4;overflow-wrap:break-word}
+.telion-app .simple-agenda .simple-task small{font-size:11px;margin-top:3px}
+.telion-app .simple-agenda .unified-capture-options{grid-column:1/-1;font-size:12px;margin:0 0 8px}
+.telion-app .simple-agenda .unified-capture-options>summary{min-height:36px;font-weight:400}
+.telion-app .simple-agenda .unified-repeat{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px}
+.telion-app .simple-agenda .unified-habits .panel{box-shadow:none;padding:10px 0;border:0;background:transparent}
+.telion-app .routine-subnav{grid-template-columns:repeat(2,minmax(0,1fr))}

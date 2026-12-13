@@ -1,11 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { PersonalProvider, usePersonal } from "./PersonalProvider";
-import { CarePage } from "./CarePage";
-import { AgendaPage } from "./AgendaPage";
-import { SimpleCarePage } from "./SimpleCarePage";
 import { SimpleTrainingPage } from "./SimpleTrainingPage";
 import { SimpleAgendaPage } from "./SimpleAgendaPage";
-import { GepetoPanel } from "./GepetoPanel";
 import { tasksForDate, taskDoneOn, toggleTaskDone } from "./taskLogic";
 import { careOccurrences, civilDate } from "./logic";
 import "./simple-flows.css";
@@ -14,16 +10,13 @@ import { routineTitle } from "./routineExamples";
 import type { PersonalSyncNotice } from "./syncNotice";
 export type PersonalPage = "day" | "care" | "training" | "agenda";
 type Props={owner:string;page:PersonalPage;date:string;onDateChange:(date:string)=>void;navigate:(page:PersonalPage)=>void;paymentCount?:(date:string)=>number;onOpenPayments?:()=>void;onSyncChange?:(notice:PersonalSyncNotice)=>void;agendaView?:boolean;sharedTaskCounts?:(date:string)=>{total:number;done:number};shoppingCount?:number;onOpenShopping?:()=>void};
-export function PersonalArea({owner,page,navigate,paymentCount,onOpenPayments,onSyncChange,agendaView,sharedTaskCounts,shoppingCount,onOpenShopping,date,onDateChange}:Props) {
- const [advanced,setAdvanced]=useState(false);
- useEffect(()=>setAdvanced(false),[page,agendaView]);
+export function PersonalArea({owner,page,navigate,paymentCount,onOpenPayments,onSyncChange,sharedTaskCounts,shoppingCount,onOpenShopping,date,onDateChange}:Props) {
  const dateProps={date,onDateChange};
  return <PersonalProvider key={owner} owner={owner} onSyncChange={onSyncChange}>
-  {page!=="day"&&page!=="training"&&<div className="simple-advanced"><button aria-pressed={advanced} onClick={()=>setAdvanced(value=>!value)}>{advanced?"Voltar ao modo simples":"Opções avançadas"}</button></div>}
+
   {page==="day"?<MyDay {...dateProps} navigate={navigate} paymentCount={paymentCount?.(date)} onOpenPayments={onOpenPayments} sharedTasks={sharedTaskCounts?.(date)} shoppingCount={shoppingCount} onOpenShopping={onOpenShopping}/>
-   :page==="care"?advanced?<CarePage {...dateProps}/>:<SimpleCarePage {...dateProps}/>
-   :page==="training"?<SimpleTrainingPage {...dateProps}/>
-   :advanced||agendaView?<><AgendaPage {...dateProps}/><GepetoPanel/></>:<SimpleAgendaPage {...dateProps}/>}
+   :page==="training"?<SimpleTrainingPage {...dateProps}/>:<SimpleAgendaPage {...dateProps}/>}
+
  </PersonalProvider>;
 }
 function MyDay({date,navigate,paymentCount,onOpenPayments,sharedTasks,shoppingCount,onOpenShopping}:{date:string;onDateChange:(date:string)=>void;navigate:Props["navigate"];paymentCount?:number;onOpenPayments?:()=>void;sharedTasks?:{total:number;done:number};shoppingCount?:number;onOpenShopping?:()=>void}) {
