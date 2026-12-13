@@ -119,3 +119,11 @@
 .telion-app .simple-training .simple-sheet-tools{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;padding:10px 12px}
 .telion-app .simple-training .simple-sheet-tools details{margin:0;flex:1;min-width:150px}
 .telion-app .simple-training .simple-sheet-tools summary{padding:0}
+.telion-app .simple-training .simple-library-panel{padding:10px 12px}
+.telion-app .simple-training .simple-exercise-library{margin:0;min-width:0}
+.telion-app .simple-exercise-library>label{display:flex;flex-direction:column;gap:5px;font-size:12px;margin:8px 0}
+.telion-app .simple-library-list{max-height:360px;overflow-y:auto;overscroll-behavior:contain}
+.telion-app .simple-library-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.telion-app .simple-library-row strong{font-size:13px;overflow-wrap:break-word}
+.telion-app .simple-library-row small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.telion-app .simple-library-row>div{min-width:0}
