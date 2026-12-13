@@ -42,3 +42,28 @@
 .telion-app .simple-training .personal-heading>div { min-width:0; }
 .telion-app .simple-training h2 { overflow-wrap:anywhere; }
 .telion-app .simple-training .personal-badge { flex-shrink:0; }
+.telion-app .simple-workout-choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; }
+.telion-app .simple-workout-choices button { display:flex; flex-direction:column; align-items:flex-start; text-align:left; gap:4px; overflow-wrap:anywhere; min-width:0; }
+.telion-app .simple-workout-choices button.is-selected { background:#eaf4ee; border-color:#397256; }
+.telion-app .simple-workout-choices span,.telion-app .simple-workout-choices small { font-size:12px; }
+.telion-app .simple-preview article { padding:12px 0; border-bottom:1px solid #183e2b26; }
+.telion-app .simple-preview article:last-child { margin-bottom:16px; }
+.telion-app .simple-preview h3 { font-size:16px; margin:0 0 8px; overflow-wrap:anywhere; }
+.telion-app .simple-accordion-item { min-width:0; border:1px solid #183e2b26; border-radius:12px; overflow:hidden; }
+.telion-app .simple-exercise-checklist .simple-accordion-toggle { width:100%; border:0; border-radius:0; }
+.telion-app .simple-accordion-toggle>span { flex:1; font-size:14px; }
+.telion-app .simple-accordion-toggle>svg { flex-shrink:0; transition:transform .15s; }
+.telion-app .simple-accordion-toggle[aria-expanded=true]>svg { transform:rotate(180deg); }
+.telion-app .simple-accordion-content { padding:0 8px 8px; }
+.telion-app .simple-accordion-content[hidden] { display:none; }
+.telion-app .simple-round { display:grid; gap:8px; margin-top:8px; }
+.telion-app .simple-round+.simple-round { border-top:1px solid #183e2b26; padding-top:8px; }
+.telion-app .simple-round-title { font-size:12px; font-weight:700; margin:4px 0 0; }
+.telion-app .simple-component-name { font-size:13px; font-weight:600; margin:4px 0; overflow-wrap:anywhere; }
+.telion-app .simple-workout-editor .simple-combine { display:flex; align-items:center; gap:8px; min-height:44px; }
+.telion-app .simple-workout-editor .simple-combine input { width:20px; min-width:20px; margin:0; }
+.telion-app .simple-training .personal-heading { flex-wrap:wrap; }
+.telion-app .simple-training .personal-heading h2 { min-width:0; }
+.telion-app .simple-training .simple-set-inputs>button { min-width:44px; }
+.telion-app .simple-workout-choices button.is-selected{color:var(--ink)}
+.telion-app .simple-editor-order{display:flex;justify-content:flex-end;gap:4px}.telion-app .simple-editor-order button{display:grid;place-items:center;width:44px;padding:0}

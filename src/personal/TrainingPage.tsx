@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Cardio, Exercise, PersonalData, Session, Workout } from "./domain";
 import { addDays, civilDate, isTimedExercise, sessionVolume, startSession } from "./logic";
 import { TelionPanel } from "./TelionPanel";
-import { SportsPanel } from "./SportsPanel";
 import { usePersonal } from "./PersonalProvider";
+import { recordTrainingSet } from "./simpleTrainingLogic";
 
 const days = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const uid = () => crypto.randomUUID();
@@ -38,7 +38,7 @@ export function TrainingPage({ date: suppliedDate, onDateChange }: { date?: stri
   const today = civilDate();
   const changeDate = (value: string) => { setOwnDate(value); onDateChange?.(value); };
   const { data, update, saving } = usePersonal();
-  const [tab, setTab] = useState<"today" | "workouts" | "history" | "cardio" | "progress" | "sports">("today");
+  const [tab, setTab] = useState<"today" | "workouts" | "history" | "cardio" | "progress">("today");
   const [editor, setEditor] = useState<Workout | null>(null);
   const [cardio, setCardio] = useState<Cardio>(() => newCardio(date));
   useEffect(() => {
@@ -99,7 +99,7 @@ export function TrainingPage({ date: suppliedDate, onDateChange }: { date?: stri
     <header className="personal-heading telion-page-intro"><div><span className="telion-eyebrow">Movimento · constância</span><h2>Seu próximo movimento.</h2><p className="muted">Um treino de cada vez. O plano e a execução no mesmo lugar.</p></div><span aria-live="polite" className="muted">{saving ? "Salvando…" : ""}</span></header>
     {error && <p role="alert" className="personal-error">{error}</p>}
     {message && <p role="status">{message}</p>}
-    <nav className="personal-tabs telion-tabs actions" aria-label="Áreas dos treinos">{([['today', 'Meu dia'], ['workouts', 'Biblioteca de fichas'], ['history', 'Histórico'], ['progress', 'Evolução'], ['cardio', 'Cardio'], ['sports', 'Tênis e mobilidade']] as const).map(([value, label]) => <button type="button" key={value} aria-pressed={tab === value} onClick={() => setTab(value)}>{label}</button>)}</nav>
+    <nav className="personal-tabs telion-tabs actions" aria-label="Áreas dos treinos">{([['today', 'Meu dia'], ['workouts', 'Biblioteca de fichas'], ['history', 'Histórico'], ['progress', 'Evolução'], ['cardio', 'Cardio']] as const).map(([value, label]) => <button type="button" key={value} aria-pressed={tab === value} onClick={() => setTab(value)}>{label}</button>)}</nav>
     {activeSession && tab !== "today" && <section className="panel telion-hero"><span className="telion-eyebrow">Sessão em andamento</span><h3>{activeSession.workout.name}</h3><p className="muted">{dateLabel(activeSession.date)} · seu progresso está salvo.</p><button type="button" onClick={() => { setTab("today"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Retomar sessão</button></section>}
     {tab === "today" && !activeSession && <section className="telion-hero panel"><span className="telion-eyebrow">{date === today ? "Hoje" : dateLabel(date)} · treino do dia</span><h3>{data.workouts.find(item => !item.archived && item.weekdays.includes(weekday))?.name ?? "Espaço para se movimentar."}</h3><p className="muted">{date === today ? "Escolha sua ficha e registre cada série no seu ritmo." : "Consulte o planejamento deste dia. As sessões são iniciadas na data de hoje."}</p><div className="actions">{data.workouts.filter(item => !item.archived && item.weekdays.includes(weekday)).map(workout => <button type="button" key={workout.id} disabled={saving} onClick={() => date === today ? void begin(workout) : setTab("workouts")}>{date === today ? `Iniciar ${workout.name}` : `Ver ${workout.name} na biblioteca`}</button>)}<button type="button" onClick={() => setTab("workouts")}>Abrir biblioteca</button></div></section>}
     {activeSession && tab === "today" && <section className="panel personal-session" aria-label="Sessão em andamento">
@@ -117,7 +117,7 @@ export function TrainingPage({ date: suppliedDate, onDateChange }: { date?: stri
             <span>Série {set.index + 1}</span>
             <label>{timed ? "Tempo (segundos)" : "Repetições"}<SessionNumberInput key={`${activeSession.id}-${timed ? "seconds" : "reps"}`} integer value={timed ? set.seconds ?? 0 : set.reps} onSave={value => { changeSession(activeSession.id, item => { const target = item.sets.find(result => result.exerciseId === exercise.id && result.index === set.index); if (target) { if (timed) target.seconds = value; else target.reps = value; } }); }} /></label>
             {!timed && <label>Carga (kg)<SessionNumberInput key={`${activeSession.id}-load`} value={set.load} onSave={value => { changeSession(activeSession.id, item => { const target = item.sets.find(result => result.exerciseId === exercise.id && result.index === set.index); if (target) target.load = value; }); }} /></label>}
-            <label className="personal-check"><input type="checkbox" checked={set.done} onChange={event => { const done = event.target.checked; changeSession(activeSession.id, item => { const target = item.sets.find(result => result.exerciseId === exercise.id && result.index === set.index); if (target) target.done = done; if (done && exercise.rest > 0) item.restUntil = new Date(Date.now() + exercise.rest * 1000).toISOString(); }); }} />Feita</label>
+            <label className="personal-check"><input type="checkbox" checked={set.done} onChange={event => { const done = event.target.checked; changeSession(activeSession.id, item => { const target = item.sets.find(result => result.exerciseId === exercise.id && result.index === set.index); if (target) recordTrainingSet(item, { ...target, done }, exercise.rest); }); }} />Feita</label>
           </div>)}
           <button type="button" onClick={() => changeSession(activeSession.id, item => { item.restUntil = new Date(Date.now() + exercise.rest * 1000).toISOString(); })}>Iniciar descanso · {exercise.rest} s</button>
         </article>;
@@ -135,7 +135,6 @@ export function TrainingPage({ date: suppliedDate, onDateChange }: { date?: stri
       <article className="panel"><span>Tempo de treino</span><strong>{week.reduce((sum, item) => sum + duration(item), 0)} min</strong><small>Sessões finalizadas na semana</small></article>
     </div>
     </>}
-    {tab === "sports" && <SportsPanel date={date} />}
     {tab === "workouts" && <>
       <TelionPanel onPreview={workout => setEditor(workout)} />
       <div className="actions"><button type="button" onClick={() => setEditor(newWorkout())}>Nova ficha</button><label className="personal-check"><input type="checkbox" checked={showArchived} onChange={event => setShowArchived(event.target.checked)} />Mostrar arquivadas</label></div>
