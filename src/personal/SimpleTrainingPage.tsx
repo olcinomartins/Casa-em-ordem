@@ -42,7 +42,6 @@ export function SimpleTrainingPage({ date, onDateChange }: { date: string; onDat
   const workouts = data.workouts.filter(workout => !workout.archived);
   const plan = data.trainingDays?.find(item => item.date === date);
   const selected = choice?.date === date ? workouts.find(workout => workout.id === choice.id) : undefined;
-  useEffect(()=>{ if (!choice) return; const frame=requestAnimationFrame(()=>document.getElementById("simple-workout-preview")?.scrollIntoView({behavior:"smooth",block:"start"})); return()=>cancelAnimationFrame(frame); },[choice?.id,choice?.date]);
   const save = async (change: (draft: PersonalData) => void) => { setError(''); try { await update(change); return true; } catch (cause) { setError(cause instanceof Error ? cause.message : 'Não foi possível salvar o treino.'); return false; } };
   const setPlan = (value: string) => void save(draft => { draft.trainingDays = (draft.trainingDays ?? []).filter(item => item.date !== date); if (value === 'rest') draft.trainingDays.push({ date, kind: 'rest' }); else if (value) draft.trainingDays.push({ date, kind: 'workout', workoutId: value }); });
   const begin = (workout: Workout) => {
