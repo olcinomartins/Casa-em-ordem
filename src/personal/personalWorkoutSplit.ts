@@ -1,6 +1,7 @@
 import type { Exercise, PersonalData, Workout } from './domain';
 
-const marker = '[divisao-pessoal-v1]';
+const marker = '[divisao-pessoal-v2]';
+const previousMarker = '[divisao-pessoal-v1]';
 const ex = (id:string,name:string,muscle:string,extra:Partial<Exercise>={}): Exercise => ({id:`personal-${id}`,name,muscle,sets:3,reps:10,load:0,rest:60,notes:'',...extra});
 const pair = (id:string,a:Exercise,b:Exercise): Exercise[] => [a,b].map(e=>({...e,combinationId:`personal-pair-${id}`}));
 const timed = (id:string,name:string,muscle:string,seconds:number) => ex(id,name,muscle,{reps:0,plannedReps:`${seconds} s`});
@@ -12,11 +13,12 @@ export const personalWorkoutSplit: Workout[] = [
     ex('supino-inclinado','Supino inclinado','Peito'),
     ...pair('a2',ex('crossover','Crossover reto','Peito'),ex('joelhos-sentado','Abdominal sentado: estender e recolher pernas','Abdômen · infra',{notes:'Alternativa que você descreveu: elevação de joelhos pendurado na barra. Use uma versão por vez.'})),
   ]),
-  sheet('B','Costas + abdômen total',[
-    ...pair('b1',ex('barra-aberta','Barra fixa: pegada aberta','Costas',{notes:'A barra com pegada neutra pode substituir esta, sem precisar fazer as duas no mesmo dia.'}),timed('prancha-reta','Prancha reta','Abdômen · estabilização',30)),
+  sheet('B','Costas + cardio',[
+    ex('barra-aberta','Barra fixa: pegada aberta','Costas',{notes:'A barra com pegada neutra pode substituir esta, sem precisar fazer as duas no mesmo dia.'}),
     ex('remada-alta','Remada articulada alta na máquina','Costas',{notes:'Movimento descrito: puxar de cima em direção ao tronco. Confirmar o nome na sua academia.'}),
-    ...pair('b2',ex('remada-baixa','Remada baixa: pegada pronada','Costas',{notes:'Barra reta, palmas para baixo; conferir a pegada que você descreveu.'}),ex('abdominal-maquina','Abdominal na máquina: braços e pernas','Abdômen · global',{notes:'Modelo descrito: aproxima braços e pernas ao flexionar o tronco. Confirmar o aparelho.'})),
+    ex('remada-baixa','Remada baixa: pegada pronada','Costas',{notes:'Barra reta, palmas para baixo; conferir a pegada que você descreveu.'}),
     ex('voador-inverso','Voador invertido','Ombros · deltoide posterior'),
+    ex('cardio','Cardio à escolha','Cardio',{sets:1,reps:0,rest:0,plannedReps:'900 s',notes:'15 minutos como duração inicial editável no app. Escolha a modalidade e duração conforme seu treino; sem carga a preencher.'}),
   ]),
   sheet('C','Braços + abdômen supra',[
     ...pair('c1',ex('rosca-21','Rosca 21 na barra','Bíceps',{reps:21,plannedReps:'21 (7 + 7 + 7)'}),ex('triceps-corda','Tríceps corda','Tríceps')),
@@ -30,30 +32,37 @@ export const personalWorkoutSplit: Workout[] = [
     ex('leg-press','Leg press horizontal','Pernas · quadríceps e glúteos',{notes:'Alternativa que você já utiliza: leg press 45°. Escolher apenas uma versão conforme sua orientação individual.'}),
     ...pair('d2',timed('prancha-lateral-direita','Prancha lateral direita','Abdômen · estabilização',20),timed('prancha-lateral-esquerda','Prancha lateral esquerda','Abdômen · estabilização',20)),
   ]),
-  sheet('E','Cardio',[
-    ex('cardio','Cardio à escolha','Cardio',{sets:1,reps:0,rest:0,plannedReps:'900 s',notes:'15 minutos como duração inicial editável no app. Escolha a modalidade e duração conforme seu treino; sem carga a preencher.'}),
-  ]),
 ];
 
 export function hasPersonalWorkoutSplit(data: Pick<PersonalData,'workouts'>) {
   return personalWorkoutSplit.every(template=>data.workouts.some(w=>w.notes.includes(marker)&&w.name.startsWith(template.name[0]+' ·')));
 }
 
-/** Explicitly apply to A–E, retaining sheet IDs, matching exercise IDs/loads, and all session snapshots. */
+/** Explicitly apply to A–D, retaining sheet IDs, matching exercise IDs/loads, and all session snapshots. */
 export function applyPersonalWorkoutSplit(data: PersonalData) {
+  const oldCardioSheets=data.workouts.filter(w=>(w.notes.includes(previousMarker)||w.notes.includes(marker))&&(w.id==='personal-split-e'||/^E\s*·/.test(w.name))&&w.exercises.every(e=>e.muscle==='Cardio'));
+  const oldCardio=oldCardioSheets.flatMap(w=>w.exercises).find(e=>e.id==='personal-cardio');
   for (const template of personalWorkoutSplit) {
     const letter=template.name[0];
     const demoId=({A:'chest',B:'back',C:'arms',D:'legs'} as Record<string,string>)[letter];
     const index=data.workouts.findIndex(w=>w.id===template.id || !w.archived && (new RegExp(`^(?:treino\\s+)?${letter}\\s*[·:–—-]`,'i').test(w.name) || !!demoId&&w.id===`simple-demo-${demoId}`));
     const current=index>=0?data.workouts[index]:undefined;
+    if(current?.notes.includes(marker)) continue;
+    if(current?.notes.includes(previousMarker)&&letter!=='B'){ current.notes=current.notes.replace(previousMarker,marker); continue; }
     const next=structuredClone(template);
     if(current){
       next.id=current.id;
       next.exercises=next.exercises.map(exercise=>{
-        const old=current.exercises.find(item=>item.name.trim().toLocaleLowerCase('pt-BR')===exercise.name.trim().toLocaleLowerCase('pt-BR'));
+        const old=(exercise.id==='personal-cardio'?oldCardio:undefined)??current.exercises.find(item=>item.name.trim().toLocaleLowerCase('pt-BR')===exercise.name.trim().toLocaleLowerCase('pt-BR'));
+        if(old && (current.notes.includes(previousMarker)||exercise.id==='personal-cardio')){
+          const moved={...old,muscle:exercise.muscle};
+          delete moved.combinationId;
+          return moved;
+        }
         return old?{...exercise,id:old.id,load:old.load}:exercise;
       });
     }
     if(index>=0)data.workouts[index]=next;else data.workouts.push(next);
   }
+  for(const workout of oldCardioSheets) workout.archived=true;
 }
