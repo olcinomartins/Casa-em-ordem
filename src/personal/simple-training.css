@@ -127,3 +127,8 @@
 .telion-app .simple-library-row strong{font-size:13px;overflow-wrap:break-word}
 .telion-app .simple-library-row small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 .telion-app .simple-library-row>div{min-width:0}
+.telion-app .simple-split-preview{padding-left:18px;font-size:12px}
+.telion-app .simple-split-preview li{margin:10px 0;line-height:1.5}
+.telion-app .simple-split-preview small{display:block;color:var(--muted);font-size:11px}
+.telion-app .simple-training .simple-exercise-note{margin:0}
+.telion-app .simple-training .simple-exercise-note summary{min-height:32px;font-size:11px;padding:3px 0;color:var(--muted)}
