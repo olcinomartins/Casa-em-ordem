@@ -5,6 +5,22 @@ import { applyPersonalWorkoutSplit, hasPersonalWorkoutSplit, personalWorkoutSpli
 import { workoutGroups } from './simpleTrainingLogic';
 
 describe('personal split',()=>{
+  it('repairs an already-applied split with a leftover Telion E, without changing history or A–D',()=>{
+    const data=emptyPersonal('test');
+    applyPersonalWorkoutSplit(data);
+    const e={...structuredClone(data.workouts[0]),id:'telion:workout:E',name:'E · Core · estabilidade lateral',notes:'Modelo Télion'};
+    data.workouts.push(e);
+    data.sessions=[startSession(e)];
+    const history=JSON.stringify(data.sessions);
+    const sheets=JSON.stringify(data.workouts.slice(0,4));
+    expect(hasPersonalWorkoutSplit(data)).toBe(false);
+    applyPersonalWorkoutSplit(data);
+    expect(data.workouts.filter(w=>!w.archived)).toHaveLength(4);
+    expect(data.workouts.find(w=>w.id===e.id)?.archived).toBe(true);
+    expect(JSON.stringify(data.sessions)).toBe(history);
+    expect(JSON.stringify(data.workouts.slice(0,4))).toBe(sheets);
+    expect(hasPersonalWorkoutSplit(data)).toBe(true);
+  });
   it('moves cardio to B, archives the managed E and keeps past sessions and other sheets intact',()=>{
     const data=emptyPersonal('test');
     data.workouts=structuredClone(personalWorkoutSplit).map(w=>({...w,notes:w.notes.replace('v2','v1')}));

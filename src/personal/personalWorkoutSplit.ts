@@ -34,8 +34,16 @@ export const personalWorkoutSplit: Workout[] = [
   ]),
 ];
 
+const legacyE = (workout: Workout) => workout.id==='personal-split-e'||workout.id==='telion:workout:E'||/^(?:treino\s+)?E(?:\s*[·:–—-]|\s*$)/i.test(workout.name.trim());
+const hasCurrentSheets = (data: Pick<PersonalData,'workouts'>) => personalWorkoutSplit.every(template=>data.workouts.some(w=>!w.archived&&w.notes.includes(marker)&&w.name.startsWith(template.name[0]+' ·')));
+export function needsPersonalSplitRepair(data: Pick<PersonalData,'workouts'>) {
+  return hasCurrentSheets(data)&&data.workouts.some(w=>!w.archived&&legacyE(w));
+}
 export function hasPersonalWorkoutSplit(data: Pick<PersonalData,'workouts'>) {
-  return personalWorkoutSplit.every(template=>data.workouts.some(w=>w.notes.includes(marker)&&w.name.startsWith(template.name[0]+' ·')));
+  return hasCurrentSheets(data)&&!needsPersonalSplitRepair(data);
+}
+export function archiveLegacySplitE(data: PersonalData) {
+  for(const workout of data.workouts.filter(legacyE)) workout.archived=true;
 }
 
 /** Explicitly apply to A–D, retaining sheet IDs, matching exercise IDs/loads, and all session snapshots. */
@@ -64,5 +72,5 @@ export function applyPersonalWorkoutSplit(data: PersonalData) {
     }
     if(index>=0)data.workouts[index]=next;else data.workouts.push(next);
   }
-  for(const workout of oldCardioSheets) workout.archived=true;
+  archiveLegacySplitE(data);
 }
