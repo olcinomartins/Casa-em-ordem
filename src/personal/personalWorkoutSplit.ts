@@ -1,4 +1,5 @@
 import type { Exercise, PersonalData, Workout } from './domain';
+import { sheetLetter } from './workoutLabels';
 
 const marker = '[divisao-pessoal-v2]';
 const previousMarker = '[divisao-pessoal-v1]';
@@ -35,15 +36,16 @@ export const personalWorkoutSplit: Workout[] = [
 ];
 
 const legacyE = (workout: Workout) => workout.id==='personal-split-e'||workout.id==='telion:workout:E'||/^(?:treino\s+)?E(?:\s*[·:–—-]|\s*$)/i.test(workout.name.trim());
+const legacySheets = (data: Pick<PersonalData,'workouts'>) => data.workouts.filter(w=>!w.archived).filter((w,index)=>legacyE(w)||sheetLetter(w,index)==='E');
 const hasCurrentSheets = (data: Pick<PersonalData,'workouts'>) => personalWorkoutSplit.every(template=>data.workouts.some(w=>!w.archived&&w.notes.includes(marker)&&w.name.startsWith(template.name[0]+' ·')));
 export function needsPersonalSplitRepair(data: Pick<PersonalData,'workouts'>) {
-  return hasCurrentSheets(data)&&data.workouts.some(w=>!w.archived&&legacyE(w));
+  return hasCurrentSheets(data)&&legacySheets(data).length>0;
 }
 export function hasPersonalWorkoutSplit(data: Pick<PersonalData,'workouts'>) {
   return hasCurrentSheets(data)&&!needsPersonalSplitRepair(data);
 }
 export function archiveLegacySplitE(data: PersonalData) {
-  for(const workout of data.workouts.filter(legacyE)) workout.archived=true;
+  for(const workout of legacySheets(data)) workout.archived=true;
 }
 
 /** Explicitly apply to A–D, retaining sheet IDs, matching exercise IDs/loads, and all session snapshots. */

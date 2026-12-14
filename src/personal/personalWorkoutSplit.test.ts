@@ -5,6 +5,21 @@ import { applyPersonalWorkoutSplit, hasPersonalWorkoutSplit, personalWorkoutSpli
 import { workoutGroups } from './simpleTrainingLogic';
 
 describe('personal split',()=>{
+  it('archives the fifth sheet labelled E by position even when its saved name is Peito + Abs',()=>{
+    const data=emptyPersonal('test');
+    applyPersonalWorkoutSplit(data);
+    const extra={...structuredClone(data.workouts[0]),id:'old-chest',name:'Peito + Abs',notes:''};
+    data.workouts.push(extra);
+    data.sessions=[startSession(extra)];
+    const history=JSON.stringify(data.sessions);
+    const current=JSON.stringify(data.workouts.slice(0,4));
+    expect(hasPersonalWorkoutSplit(data)).toBe(false);
+    applyPersonalWorkoutSplit(data);
+    expect(extra.archived).toBe(true);
+    expect(data.workouts.filter(w=>!w.archived)).toHaveLength(4);
+    expect(JSON.stringify(data.sessions)).toBe(history);
+    expect(JSON.stringify(data.workouts.slice(0,4))).toBe(current);
+  });
   it('repairs an already-applied split with a leftover Telion E, without changing history or A–D',()=>{
     const data=emptyPersonal('test');
     applyPersonalWorkoutSplit(data);

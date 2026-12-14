@@ -9,9 +9,9 @@ import { isSessionComplete } from "./trainingProgress";
 import { exerciseHistory, historySets, prescribedSeconds, recordTrainingSet, workoutGroups, completedWorkoutCounts, setCombinedWithPrevious, moveWorkoutGroup } from "./simpleTrainingLogic";
 import { ExerciseLibrary } from "./ExerciseLibrary";
 import { copyLibraryExercise, exerciseLibrary } from "./exerciseLibraryLogic";
+import { sheetLetter } from "./workoutLabels";
 import "./simple-training.css";
 
-const sheetLetter = (workout: Workout, index: number) => workout.name.match(/^(?:treino\s+)?([a-z])(?:\s*[·:–—-]\s*|\s*$)/i)?.[1].toUpperCase() ?? String.fromCharCode(65 + index);
 const sheetTitle = (workout: Workout) => workout.name.replace(/^(?:treino\s+)?[a-z]\s*[·:–—-]\s*/i, '');
 const visibleNote = (notes: string) => /^valor de teste;?\s*ajuste conforme sua ficha\.?$/i.test(notes.trim()) ? '' : notes;
 
