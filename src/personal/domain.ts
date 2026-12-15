@@ -18,7 +18,8 @@ export interface CareEntry {
   id: string; routineId: string; date: string; time: string; name: string;
   status: "done" | "skipped"; performedAt: string; notes: string;
 }
-export interface Exercise { id: string; name: string; muscle: string; sets: number; reps: number; load: number; rest: number; notes: string; plannedReps?: string; equipment?: string; combinationId?: string }
+export type ExerciseField = 'sets' | 'reps' | 'load' | 'rest';
+export interface Exercise { id: string; name: string; muscle: string; sets: number; reps: number; load: number; rest: number; notes: string; plannedReps?: string; equipment?: string; combinationId?: string; unconfigured?: ExerciseField[] }
 export interface Workout { id: string; name: string; muscle: string; weekdays: number[]; exercises: Exercise[]; notes: string; archived?: boolean }
 export interface SetResult { exerciseId: string; index: number; reps: number; load: number; done: boolean; seconds?: number }
 export interface Session { id: string; workoutId: string; date: string; startedAt: string; endedAt?: string; workout: Workout; sets: SetResult[]; notes: string; restUntil?: string }

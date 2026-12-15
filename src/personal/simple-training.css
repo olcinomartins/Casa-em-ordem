@@ -132,3 +132,5 @@
 .telion-app .simple-split-preview small{display:block;color:var(--muted);font-size:11px}
 .telion-app .simple-training .simple-exercise-note{margin:0}
 .telion-app .simple-training .simple-exercise-note summary{min-height:32px;font-size:11px;padding:3px 0;color:var(--muted)}
+.telion-app .simple-training .simple-preset-fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:600px){.telion-app .simple-training .simple-preset-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
